@@ -1,0 +1,106 @@
+{
+  "common": {
+    "appName": "نظام إدارة الدورات",
+    "loading": "جاري التحميل...",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "create": "إنشاء",
+    "search": "بحث...",
+    "noData": "لا توجد بيانات",
+    "confirm": "تأكيد",
+    "back": "رجوع",
+    "next": "التالي",
+    "submit": "إرسال",
+    "close": "إغلاق",
+    "yes": "نعم",
+    "no": "لا"
+  },
+  "auth": {
+    "login": "تسجيل الدخول",
+    "logout": "تسجيل الخروج",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "loginTitle": "تسجيل الدخول إلى نظام إدارة الدورات",
+    "loginSubtitle": "نظام إدارة الدورات الأكاديمية"
+  },
+  "nav": {
+    "dashboard": "لوحة التحكم",
+    "subjects": "المواد",
+    "courseOfferings": "الدورات",
+    "instructors": "المدرسين",
+    "schedule": "الجدول",
+    "reschedule": "طلبات إعادة الجدولة",
+    "notifications": "الإشعارات",
+    "users": "المستخدمين",
+    "settings": "الإعدادات",
+    "myCourses": "دوري",
+    "mySchedule": "جدولي",
+    "availability": "التوفر"
+  },
+  "roles": {
+    "admin": "مدير",
+    "instructor": "محاضر"
+  },
+  "subjects": {
+    "title": "المواد",
+    "name": "اسم المادة",
+    "namePlaceholder": "مثال: الإدارة الاستراتيجية",
+    "createSubject": "إنشاء مادة",
+    "editSubject": "تعديل المادة",
+    "subjectName": "اسم المادة",
+    "archived": "مؤرشفة",
+    "active": "نشطة",
+    "includeArchived": "تضمين المؤرشفة"
+  },
+  "courseOfferings": {
+    "title": "الدورات",
+    "createOffering": "إنشاء دورة",
+    "editOffering": "تعديل الدورة",
+    "subject": "المادة",
+    "programType": "نوع البرنامج",
+    "language": "اللغة",
+    "groupNumber": "رقم المجموعة",
+    "deliveryType": "نوع التسليم",
+    "semester": "الفصل الدراسي",
+    "instructor": "المحاضر",
+    "displayName": "الاسم المعروض",
+    "internal": "داخلي",
+    "external": "خارجي",
+    "arabic": "عربي",
+    "english": "إنجليزي"
+  },
+  "schedule": {
+    "title": "الجدول",
+    "month": "شهر",
+    "week": "أسبوع",
+    "lectureNumber": "محاضرة رقم",
+    "completed": "مكتملة",
+    "cancelled": "ملغاة",
+    "scheduled": "مجدولة"
+  },
+  "reschedule": {
+    "title": "طلبات إعادة الجدولة",
+    "requestReschedule": "طلب إعادة جدولة",
+    "approve": "موافقة",
+    "reject": "رفض",
+    "pending": "قيد الانتظار",
+    "approved": "موافق عليه",
+    "rejected": "مرفوض",
+    "reason": "السبب",
+    "proposedDate": "التاريخ المقترح",
+    "adminNotes": "ملاحظات المدير"
+  },
+  "notifications": {
+    "title": "الإشعارات",
+    "markAllRead": "تحديد الكل كمقروء",
+    "noNotifications": "لا توجد إشعارات"
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "profile": "الملف الشخصي",
+    "changePassword": "تغيير كلمة المرور",
+    "language": "اللغة"
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "common": {
+    "appName": "ACMS",
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "search": "Search...",
+    "noData": "No data found",
+    "confirm": "Confirm",
+    "back": "Back",
+    "next": "Next",
+    "submit": "Submit",
+    "close": "Close",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "auth": {
+    "login": "Login",
+    "logout": "Logout",
+    "email": "Email",
+    "password": "Password",
+    "loginTitle": "Sign in to ACMS",
+    "loginSubtitle": "Academy Course Management System"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "subjects": "Subjects",
+    "courseOfferings": "Course Offerings",
+    "instructors": "Instructors",
+    "schedule": "Schedule",
+    "reschedule": "Reschedule Requests",
+    "notifications": "Notifications",
+    "users": "Users",
+    "settings": "Settings",
+    "myCourses": "My Courses",
+    "mySchedule": "My Schedule",
+    "availability": "Availability"
+  },
+  "roles": {
+    "admin": "Admin",
+    "instructor": "Instructor"
+  },
+  "subjects": {
+    "title": "Subjects",
+    "name": "Subject Name",
+    "namePlaceholder": "e.g., Strategic Management",
+    "createSubject": "Create Subject",
+    "editSubject": "Edit Subject",
+    "subjectName": "Subject Name",
+    "archived": "Archived",
+    "active": "Active",
+    "includeArchived": "Include Archived"
+  },
+  "courseOfferings": {
+    "title": "Course Offerings",
+    "createOffering": "Create Course Offering",
+    "editOffering": "Edit Course Offering",
+    "subject": "Subject",
+    "programType": "Program Type",
+    "language": "Language",
+    "groupNumber": "Group Number",
+    "deliveryType": "Delivery Type",
+    "semester": "Semester",
+    "instructor": "Instructor",
+    "displayName": "Display Name",
+    "internal": "Internal",
+    "external": "External",
+    "arabic": "Arabic",
+    "english": "English"
+  },
+  "schedule": {
+    "title": "Schedule",
+    "month": "Month",
+    "week": "Week",
+    "lectureNumber": "Lecture #",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "scheduled": "Scheduled"
+  },
+  "reschedule": {
+    "title": "Reschedule Requests",
+    "requestReschedule": "Request Reschedule",
+    "approve": "Approve",
+    "reject": "Reject",
+    "pending": "Pending",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "reason": "Reason",
+    "proposedDate": "Proposed Date",
+    "adminNotes": "Admin Notes"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAllRead": "Mark All Read",
+    "noNotifications": "No notifications"
+  },
+  "settings": {
+    "title": "Settings",
+    "profile": "Profile",
+    "changePassword": "Change Password",
+    "language": "Language"
+  }
+}
