@@ -149,7 +149,7 @@ export default function UsersPage() {
                     <Badge variant={user.status === 'active' ? 'default' : 'destructive'}>
                       {user.status}
                     </Badge>
-                    <Button variant="outline" size="sm" onClick={() => router.push(`/en/admin/availability?userId=${user.id}`)}>
+                    <Button variant="outline" size="sm" onClick={() => router.push(`/en/admin/availability?userId=${user.id}&userName=${encodeURIComponent(`${user.firstName} ${user.lastName}`)}`)}>
                       Show Availability
                     </Button>
                     <Button variant="outline" size="sm" onClick={() => openEdit(user)}>
