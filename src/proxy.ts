@@ -1,7 +1,11 @@
 import createMiddleware from 'next-intl/middleware';
 import { routing } from './i18n/routing';
 
-export default createMiddleware(routing);
+const intlMiddleware = createMiddleware(routing);
+
+export default function proxy(request: any) {
+  return intlMiddleware(request);
+}
 
 export const config = {
   matcher: ['/((?!api|_next|.*\\..*).*)'],
