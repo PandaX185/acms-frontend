@@ -1,12 +1,15 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { api } from '@/lib/api';
 import { useAuthStore } from '@/stores/auth.store';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Dialog,
@@ -60,12 +63,21 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
   const t = useTranslations();
   const isArabic = t('nav.availability') === 'التوفر';
   const currentUser = useAuthStore((s) => s.user);
+  const isAdmin = currentUser?.role === 'admin';
+  const queryClient = useQueryClient();
 
   const today = new Date();
   const [currentMonth, setCurrentMonth] = useState(today.getMonth());
   const [currentYear, setCurrentYear] = useState(today.getFullYear());
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [detailLecture, setDetailLecture] = useState<Lecture | null>(null);
+  const [showReschedule, setShowReschedule] = useState(false);
+
+  // Reschedule form state
+  const [rescheduleDate, setRescheduleDate] = useState('');
+  const [rescheduleStart, setRescheduleStart] = useState('');
+  const [rescheduleEnd, setRescheduleEnd] = useState('');
+  const [rescheduleReason, setRescheduleReason] = useState('');
 
   const monthStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
   const targetUserId = userId || currentUser?.id;
@@ -130,6 +142,64 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
   const monthName = isArabic ? MONTH_NAMES_AR[currentMonth] : MONTH_NAMES_EN[currentMonth];
   const selectedDayLectures = selectedDay ? lecturesByDate[selectedDay] || [] : [];
 
+  // Admin: directly reschedule the lecture
+  const adminRescheduleMutation = useMutation({
+    mutationFn: ({ id, date, start, end }: { id: string; date: string; start: string; end: string }) =>
+      api.patch(`/lectures/${id}`, { scheduledDate: date, startTime: start, endTime: end, status: 'rescheduled' }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['lectures', 'calendar'] });
+      closeReschedule();
+    },
+  });
+
+  // Instructor: submit a reschedule request
+  const instructorRescheduleMutation = useMutation({
+    mutationFn: ({ lectureId, date, start, end, reason }: { lectureId: string; date: string; start: string; end: string; reason: string }) =>
+      api.post('/reschedule-requests', { lectureId, reason, proposedDate: date, proposedStart: start, proposedEnd: end }),
+    onSuccess: () => {
+      closeReschedule();
+      alert('Reschedule request submitted');
+    },
+  });
+
+  const openReschedule = (lec: Lecture) => {
+    setShowReschedule(true);
+    setRescheduleDate(lec.scheduledDate.split('T')[0]);
+    setRescheduleStart(lec.startTime?.slice(0, 5) || '09:00');
+    setRescheduleEnd(lec.endTime?.slice(0, 5) || '11:00');
+    setRescheduleReason('');
+  };
+
+  const closeReschedule = () => {
+    setShowReschedule(false);
+    setRescheduleDate('');
+    setRescheduleStart('');
+    setRescheduleEnd('');
+    setRescheduleReason('');
+  };
+
+  const handleReschedule = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!detailLecture) return;
+
+    if (isAdmin) {
+      adminRescheduleMutation.mutate({
+        id: detailLecture.id,
+        date: rescheduleDate,
+        start: rescheduleStart,
+        end: rescheduleEnd,
+      });
+    } else {
+      instructorRescheduleMutation.mutate({
+        lectureId: detailLecture.id,
+        date: rescheduleDate,
+        start: rescheduleStart,
+        end: rescheduleEnd,
+        reason: rescheduleReason,
+      });
+    }
+  };
+
   return (
     <div className="space-y-4">
       {/* Header: Month nav */}
@@ -181,7 +251,7 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
                         className={`rounded px-1 py-0.5 text-[10px] border cursor-pointer truncate ${
                           STATUS_COLORS[lec.status] || 'bg-gray-100 text-gray-800'
                         }`}
-                        onClick={(e) => { e.stopPropagation(); onLectureClick?.(lec); }}
+                        onClick={(e) => { e.stopPropagation(); setDetailLecture(lec); }}
                         title={`${lec.subjectName} — ${lec.startTime?.slice(0,5)}–${lec.endTime?.slice(0,5)}`}
                       >
                         {lec.startTime?.slice(0, 5)} {lec.subjectName?.slice(0, 12)}
@@ -228,7 +298,7 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
       )}
 
       {/* Lecture Detail Dialog */}
-      <Dialog open={!!detailLecture} onOpenChange={(open) => { if (!open) setDetailLecture(null); }}>
+      <Dialog open={!!detailLecture && !showReschedule} onOpenChange={(open) => { if (!open) { setDetailLecture(null); setShowReschedule(false); } }}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Lecture #{detailLecture?.lectureNumber}</DialogTitle>
@@ -252,9 +322,56 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
               </div>
             </div>
           )}
-          <DialogFooter>
+          <DialogFooter className="gap-2">
+            {detailLecture?.status === 'scheduled' && (
+              <Button variant="outline" onClick={() => openReschedule(detailLecture)}>
+                {isAdmin ? 'Reschedule' : 'Request Reschedule'}
+              </Button>
+            )}
             <Button variant="outline" onClick={() => setDetailLecture(null)}>Close</Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Reschedule Dialog */}
+      <Dialog open={showReschedule} onOpenChange={(open) => { if (!open) closeReschedule(); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {isAdmin ? 'Reschedule Lecture' : 'Request Reschedule'}
+            </DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleReschedule} className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Lecture #{detailLecture?.lectureNumber} — {detailLecture?.subjectName}
+            </p>
+            <div className="space-y-2">
+              <Label>New Date</Label>
+              <Input type="date" value={rescheduleDate} onChange={(e) => setRescheduleDate(e.target.value)} required />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>New Start Time</Label>
+                <Input type="time" value={rescheduleStart} onChange={(e) => setRescheduleStart(e.target.value)} required />
+              </div>
+              <div className="space-y-2">
+                <Label>New End Time</Label>
+                <Input type="time" value={rescheduleEnd} onChange={(e) => setRescheduleEnd(e.target.value)} required />
+              </div>
+            </div>
+            {!isAdmin && (
+              <div className="space-y-2">
+                <Label>Reason</Label>
+                <Textarea value={rescheduleReason} onChange={(e) => setRescheduleReason(e.target.value)} placeholder="Why do you need to reschedule?" required />
+              </div>
+            )}
+            <DialogFooter className="gap-2">
+              <Button type="button" variant="outline" onClick={closeReschedule}>Cancel</Button>
+              <Button type="submit" disabled={adminRescheduleMutation.isPending || instructorRescheduleMutation.isPending}>
+                {isAdmin ? 'Reschedule' : 'Submit Request'}
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
 
