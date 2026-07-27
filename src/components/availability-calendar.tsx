@@ -144,11 +144,18 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
 
   // Admin: directly reschedule the lecture (single PATCH)
   const adminRescheduleMutation = useMutation({
-    mutationFn: ({ id, date, start, end }: { id: string; date: string; start: string; end: string }) =>
-      api.patch(`/lectures/${id}`, { scheduledDate: date, startTime: start, endTime: end, status: 'rescheduled' }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['lectures', 'calendar'] });
+    mutationFn: ({ id, date, start, end }: { id: string; date: string; start: string; end: string }) => {
+      console.log('RESCHEDULE PATCH:', { id, scheduledDate: date, startTime: start, endTime: end, status: 'rescheduled' });
+      return api.patch(`/lectures/${id}`, { scheduledDate: date, startTime: start, endTime: end, status: 'rescheduled' });
+    },
+    onSuccess: (data) => {
+      console.log('RESCHEDULE SUCCESS:', data);
+      // Force refetch instead of just invalidating
+      queryClient.refetchQueries({ queryKey: ['lectures', 'calendar'] });
       closeReschedule();
+    },
+    onError: (err) => {
+      console.error('RESCHEDULE ERROR:', err);
     },
   });
 
@@ -181,6 +188,8 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
   const handleReschedule = (e: React.FormEvent) => {
     e.preventDefault();
     if (!detailLecture) return;
+
+    console.log('HANDLE RESCHEDULE:', { rescheduleDate, rescheduleStart, rescheduleEnd, isAdmin, lectureId: detailLecture.id });
 
     if (isAdmin) {
       adminRescheduleMutation.mutate({
