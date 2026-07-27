@@ -6,16 +6,16 @@ import { useTranslations } from 'next-intl';
 import { useAuthStore } from '@/stores/auth.store';
 
 const adminLinks = [
-  { key: 'users', path: 'users' },
-  { key: 'subjects', path: 'subjects' },
-  { key: 'courses', path: 'courses' },
   { key: 'availability', path: 'availability' },
+  { key: 'courses', path: 'courses' },
+  { key: 'subjects', path: 'subjects' },
+  { key: 'users', path: 'users' },
   { key: 'reschedule', path: 'reschedule' },
 ] as const;
 
 const instructorLinks = [
-  { key: 'courses', path: 'courses' },
   { key: 'availability', path: 'availability' },
+  { key: 'courses', path: 'courses' },
 ] as const;
 
 export function Sidebar() {
