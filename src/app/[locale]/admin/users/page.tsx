@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { api } from '@/lib/api';
@@ -23,7 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { AvailabilityCalendar } from '@/components/availability-calendar';
+
 
 interface User {
   id: string;
@@ -38,12 +39,13 @@ interface User {
 export default function UsersPage() {
   const t = useTranslations();
   const queryClient = useQueryClient();
+  const router = useRouter();
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState<string>('all');
   const [page, setPage] = useState(1);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
-  const [availabilityUser, setAvailabilityUser] = useState<User | null>(null);
+
 
   const [form, setForm] = useState({
     email: '',
@@ -147,7 +149,7 @@ export default function UsersPage() {
                     <Badge variant={user.status === 'active' ? 'default' : 'destructive'}>
                       {user.status}
                     </Badge>
-                    <Button variant="outline" size="sm" onClick={() => setAvailabilityUser(user)}>
+                    <Button variant="outline" size="sm" onClick={() => router.push(`/en/admin/availability?userId=${user.id}`)}>
                       Show Availability
                     </Button>
                     <Button variant="outline" size="sm" onClick={() => openEdit(user)}>
@@ -217,17 +219,6 @@ export default function UsersPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Availability Dialog */}
-      <Dialog open={!!availabilityUser} onOpenChange={(open) => { if (!open) setAvailabilityUser(null); }}>
-        <DialogContent className="max-w-4xl max-h-[85vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>
-              Availability — {availabilityUser?.firstName} {availabilityUser?.lastName}
-            </DialogTitle>
-          </DialogHeader>
-          {availabilityUser && <AvailabilityCalendar userId={availabilityUser.id} />}
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
