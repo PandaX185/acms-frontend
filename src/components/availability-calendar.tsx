@@ -144,14 +144,25 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
 
   // Admin: directly reschedule the lecture (single PATCH)
   const adminRescheduleMutation = useMutation({
-    mutationFn: ({ id, date, start, end }: { id: string; date: string; start: string; end: string }) => {
-      console.log('RESCHEDULE PATCH:', { id, scheduledDate: date, startTime: start, endTime: end, status: 'rescheduled' });
-      return api.patch(`/lectures/${id}`, { scheduledDate: date, startTime: start, endTime: end, status: 'rescheduled' });
-    },
-    onSuccess: (data) => {
-      console.log('RESCHEDULE SUCCESS:', data);
-      // Force refetch instead of just invalidating
-      queryClient.refetchQueries({ queryKey: ['lectures', 'calendar'] });
+    mutationFn: ({ id, date, start, end }: { id: string; date: string; start: string; end: string }) =>
+      api.patch(`/lectures/${id}`, { scheduledDate: date, startTime: start, endTime: end, status: 'rescheduled' }),
+    onSuccess: (res, vars) => {
+      // Update cache directly — find the calendar query and patch the lecture in it
+      const queryKey = ['lectures', 'calendar', monthStr, targetUserId];
+      const cached = queryClient.getQueryData<any>(queryKey);
+      if (cached) {
+        const items = (cached as any)?.data?.data ?? (cached as any)?.data ?? [];
+        if (Array.isArray(items)) {
+          const updated = items.map((l: any) =>
+            l.id === vars.id
+              ? { ...l, scheduledDate: vars.date, startTime: vars.start + ':00', endTime: vars.end + ':00', status: 'rescheduled' }
+              : l,
+          );
+          queryClient.setQueryData(queryKey, { data: { data: updated } });
+        }
+      }
+      // Also invalidate to be safe
+      queryClient.invalidateQueries({ queryKey: ['lectures', 'calendar'] });
       closeReschedule();
     },
     onError: (err) => {
