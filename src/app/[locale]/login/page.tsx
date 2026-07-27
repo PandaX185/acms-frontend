@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useAuthStore } from '@/stores/auth.store';
@@ -16,6 +16,15 @@ export default function LoginPage() {
   const pathname = usePathname();
   const locale = pathname.split('/')[1] || 'en';
   const setAuth = useAuthStore((s) => s.setAuth);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const user = useAuthStore((s) => s.user);
+
+  useEffect(() => {
+    if (isAuthenticated() && user) {
+      const prefix = user.role === 'admin' ? 'admin' : 'instructor';
+      router.replace(`/${locale}/${prefix}/dashboard`);
+    }
+  }, [isAuthenticated, user, router, locale]);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

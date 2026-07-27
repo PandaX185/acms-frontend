@@ -1,5 +1,20 @@
-import { redirect } from 'next/navigation';
+'use client';
+
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuthStore } from '@/stores/auth.store';
 
 export default function Home() {
-  redirect('/en/admin/dashboard');
+  const router = useRouter();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated());
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      router.replace('/en/admin/dashboard');
+    } else {
+      router.replace('/en/login');
+    }
+  }, [isAuthenticated, router]);
+
+  return null;
 }
