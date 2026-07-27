@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import { HtmlAttributes } from '@/components/layout/html-attributes';
 
 export const metadata: Metadata = {
   title: 'ACMS - Academy Course Management System',
@@ -11,5 +12,5 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return children;
+  return <HtmlAttributes>{children}</HtmlAttributes>;
 }

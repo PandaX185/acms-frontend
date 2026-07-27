@@ -26,14 +26,10 @@ export default async function LocaleLayout({
   }
 
   return (
-    <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
-      <body>
-        <Providers>
-          <NextIntlClientProvider locale={locale} messages={messages}>
-            <TooltipProvider>{children}</TooltipProvider>
-          </NextIntlClientProvider>
-        </Providers>
-      </body>
-    </html>
+    <Providers>
+      <NextIntlClientProvider locale={locale} messages={messages}>
+        <TooltipProvider>{children}</TooltipProvider>
+      </NextIntlClientProvider>
+    </Providers>
   );
 }
