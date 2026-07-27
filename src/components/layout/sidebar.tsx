@@ -4,6 +4,15 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useAuthStore } from '@/stores/auth.store';
+import { Calendar, BookOpen, Users, RotateCcw } from 'lucide-react';
+
+const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  availability: Calendar,
+  courses: BookOpen,
+  subjects: BookOpen,
+  users: Users,
+  reschedule: RotateCcw,
+};
 
 const adminLinks = [
   { key: 'availability', path: 'availability' },
@@ -41,12 +50,13 @@ export function Sidebar() {
             <Link
               key={key}
               href={href}
-              className={`block rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+              className={`flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                 isActive
                   ? 'bg-primary text-primary-foreground'
                   : 'text-muted-foreground hover:bg-muted hover:text-foreground'
               }`}
             >
+              {(() => { const Ic = ICONS[key]; return Ic ? <Ic className="h-4 w-4" /> : null; })()}
               {t(key)}
             </Link>
           );

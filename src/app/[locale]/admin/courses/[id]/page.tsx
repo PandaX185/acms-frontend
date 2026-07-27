@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
+import { ArrowLeft, Trash2, Check, X } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -136,7 +137,7 @@ export default function CourseDetailPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        <Button variant="ghost" size="sm" onClick={() => router.push('/en/admin/courses')}>← Back</Button>
+        <Button variant="ghost" size="sm" onClick={() => router.push('/en/admin/courses')}><ArrowLeft className="h-4 w-4" /> Back</Button>
         <h1 className="text-2xl font-bold">
           {offering?.subjectName || 'Course Detail'}
         </h1>
@@ -194,15 +195,15 @@ export default function CourseDetailPage() {
                     {lec.status === 'scheduled' && (
                       <>
                         <Button variant="outline" size="sm" onClick={() => updateStatusMutation.mutate({ id: lec.id, status: 'completed' })}>
-                          ✓ Complete
+                          <Check className="h-4 w-4" /> Complete
                         </Button>
                         <Button variant="outline" size="sm" onClick={() => updateStatusMutation.mutate({ id: lec.id, status: 'cancelled' })}>
-                          ✕ Cancel
+                          <X className="h-4 w-4" /> Cancel
                         </Button>
                       </>
                     )}
                     <Button variant="destructive" size="sm" onClick={() => { if (confirm('Delete this lecture?')) deleteMutation.mutate(lec.id); }}>
-                      🗑️
+                      <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>

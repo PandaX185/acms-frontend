@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -232,11 +233,11 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
     <div className="space-y-4">
       {/* Header: Month nav */}
       <div className="flex items-center justify-center gap-4">
-        <Button variant="outline" size="sm" onClick={prevMonth}>←</Button>
+        <Button variant="outline" size="sm" onClick={prevMonth}><ChevronLeft className="h-4 w-4" /></Button>
         <h2 className="text-lg font-semibold min-w-[180px] text-center">
           {monthName} {currentYear}
         </h2>
-        <Button variant="outline" size="sm" onClick={nextMonth}>→</Button>
+        <Button variant="outline" size="sm" onClick={nextMonth}><ChevronRight className="h-4 w-4" /></Button>
       </div>
 
       {/* Stats */}
@@ -318,7 +319,7 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
                     </p>
                   </div>
                 </div>
-                <Button variant="ghost" size="sm">→</Button>
+                <Button variant="ghost" size="sm"><ArrowRight className="h-4 w-4" /></Button>
               </div>
             ))}
           </CardContent>

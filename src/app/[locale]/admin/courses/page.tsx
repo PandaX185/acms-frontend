@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
+import { Trash2 } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -130,7 +131,7 @@ export default function AdminCoursesPage() {
                   <Button variant="outline" size="sm" onClick={() => setAssignDialog(offering)}>
                     {offering.assignedInstructorId ? 'Change Instructor' : 'Assign Instructor'}
                   </Button>
-                  <Button variant="ghost" size="sm" onClick={() => { if (confirm('Delete this course?')) deleteMutation.mutate(offering.id); }}>🗑️</Button>
+                  <Button variant="ghost" size="sm" onClick={() => { if (confirm('Delete this course?')) deleteMutation.mutate(offering.id); }}><Trash2 className="h-4 w-4" /></Button>
                 </div>
               </CardContent>
             </Card>

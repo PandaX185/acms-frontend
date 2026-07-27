@@ -3,6 +3,7 @@
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { ArrowLeft } from 'lucide-react';
 import { AvailabilityCalendar } from '@/components/availability-calendar';
 
 export default function AdminAvailabilityPage() {
@@ -16,7 +17,7 @@ export default function AdminAvailabilityPage() {
     <div className="space-y-6">
       <div className="flex items-center gap-4">
         {userId && (
-          <Button variant="ghost" size="sm" onClick={() => router.push('/en/admin/users')}>← Back</Button>
+          <Button variant="ghost" size="sm" onClick={() => router.push('/en/admin/users')}><ArrowLeft className="h-4 w-4" /> Back</Button>
         )}
         <h1 className="text-2xl font-bold">
           {userName ? `Availability — ${userName}` : t('nav.availability')}
