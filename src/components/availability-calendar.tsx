@@ -142,10 +142,21 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
   const monthName = isArabic ? MONTH_NAMES_AR[currentMonth] : MONTH_NAMES_EN[currentMonth];
   const selectedDayLectures = selectedDay ? lecturesByDate[selectedDay] || [] : [];
 
-  // Admin: directly reschedule the lecture
+  // Admin: cancel old lecture + create new one at new date/time
   const adminRescheduleMutation = useMutation({
-    mutationFn: ({ id, date, start, end }: { id: string; date: string; start: string; end: string }) =>
-      api.patch(`/lectures/${id}`, { scheduledDate: date, startTime: start, endTime: end, status: 'rescheduled' }),
+    mutationFn: async ({ lecture, date, start, end }: { lecture: Lecture; date: string; start: string; end: string }) => {
+      // Cancel the old lecture
+      await api.patch(`/lectures/${lecture.id}`, { status: 'cancelled' });
+      // Create a new lecture at the new date/time
+      return api.post('/lectures', {
+        courseOfferingId: lecture.courseOfferingId,
+        instructorId: lecture.instructorId,
+        lectureNumber: lecture.lectureNumber,
+        scheduledDate: date,
+        startTime: start,
+        endTime: end,
+      });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['lectures', 'calendar'] });
       closeReschedule();
@@ -184,7 +195,7 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
 
     if (isAdmin) {
       adminRescheduleMutation.mutate({
-        id: detailLecture.id,
+        lecture: detailLecture,
         date: rescheduleDate,
         start: rescheduleStart,
         end: rescheduleEnd,
