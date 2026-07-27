@@ -12,20 +12,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" dir="ltr">
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                var locale = (window.location.pathname.split('/')[1] || 'en');
-                document.documentElement.lang = locale;
-                document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
-              })();
-            `,
-          }}
-        />
-      </head>
+    <html lang="en" dir="ltr" suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );
