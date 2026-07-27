@@ -17,10 +17,10 @@ export default function AdminAvailabilityPage() {
     <div className="space-y-6">
       <div className="flex items-center gap-4">
         {userId && (
-          <Button variant="ghost" size="sm" onClick={() => router.push('/en/admin/users')}><ArrowLeft className="h-4 w-4" /> Back</Button>
+          <Button variant="ghost" size="sm" onClick={() => router.push('/en/admin/users')}><ArrowLeft className="h-4 w-4" /> {t('common.back')}</Button>
         )}
         <h1 className="text-2xl font-bold">
-          {userName ? `Availability — ${userName}` : t('nav.availability')}
+          {userName ? `${t('nav.availability')} — ${userName}` : t('nav.availability')}
         </h1>
       </div>
       <AvailabilityCalendar userId={userId} />

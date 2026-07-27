@@ -52,10 +52,10 @@ export default function LoginPage() {
         const prefix = res.data.user.role === 'admin' ? 'admin' : 'instructor';
         router.push(`/${locale}/${prefix}/availability`);
       } else {
-        setError(res.error?.message || 'Login failed');
+        setError(res.error?.message || t('loginFailed'));
       }
     } catch {
-      setError('Network error');
+      setError(t('networkError'));
     } finally {
       setLoading(false);
     }

@@ -95,19 +95,21 @@ export default function AdminCoursesPage() {
   const subjects: Subject[] = (subjectsData as any)?.data?.data ?? (subjectsData as any)?.data ?? [];
   const instructors: User[] = (instructorsData as any)?.data?.data ?? (instructorsData as any)?.data ?? [];
 
+  const getLanguageLabel = (lang: string) => lang === 'ar' ? t('courseOfferings.arabic') : t('courseOfferings.english');
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">{t('nav.courses')}</h1>
-        <Button onClick={() => { resetForm(); setDialogOpen(true); }}>+ Add Course</Button>
+        <h1 className="text-2xl font-bold">{t('courses.title')}</h1>
+        <Button onClick={() => { resetForm(); setDialogOpen(true); }}>{t('courses.addCourse')}</Button>
       </div>
 
-      <Input placeholder="Search courses..." value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-sm" />
+      <Input placeholder={t('courses.searchCourses')} value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-sm" />
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Loading...</p>
+        <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
       ) : offerings.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No course offerings found</p>
+        <p className="text-sm text-muted-foreground">{t('courses.noCourseOfferings')}</p>
       ) : (
         <div className="space-y-3">
           {offerings.map((offering) => (
@@ -121,7 +123,7 @@ export default function AdminCoursesPage() {
                   <div>
                     <p className="font-medium">{offering.subjectName}</p>
                     <p className="text-sm text-muted-foreground">
-                      {offering.programType} · {offering.language === 'ar' ? 'Arabic' : 'English'} · Group {offering.groupNumber} · {offering.deliveryType}
+                      {offering.programType} · {getLanguageLabel(offering.language)} · {t('courses.group')} {offering.groupNumber} · {offering.deliveryType}
                       {offering.semester ? ` · ${offering.semester}` : ''}
                     </p>
                   </div>
@@ -129,9 +131,9 @@ export default function AdminCoursesPage() {
                 </div>
                 <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
                   <Button variant="outline" size="sm" onClick={() => setAssignDialog(offering)}>
-                    {offering.assignedInstructorId ? 'Change Instructor' : 'Assign Instructor'}
+                    {offering.assignedInstructorId ? t('courses.changeInstructor') : t('courses.assignInstructor')}
                   </Button>
-                  <Button variant="ghost" size="sm" onClick={() => { if (confirm('Delete this course?')) deleteMutation.mutate(offering.id); }}><Trash2 className="h-4 w-4" /></Button>
+                  <Button variant="ghost" size="sm" onClick={() => { if (confirm(t('common.confirmDeleteCourse'))) deleteMutation.mutate(offering.id); }}><Trash2 className="h-4 w-4" /></Button>
                 </div>
               </CardContent>
             </Card>
@@ -142,53 +144,53 @@ export default function AdminCoursesPage() {
       {/* Create Dialog */}
       <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) resetForm(); }}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Add Course Offering</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{t('courses.addCourseOffering')}</DialogTitle></DialogHeader>
           <form onSubmit={(e) => { e.preventDefault(); createMutation.mutate(form); }} className="space-y-4">
             <div className="space-y-2">
-              <Label>Subject</Label>
+              <Label>{t('courses.subject')}</Label>
               <Select value={form.subjectId} onValueChange={(v) => { if (v) setForm({ ...form, subjectId: v }); }}>
-                <SelectTrigger><SelectValue placeholder="Select subject" /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder={t('courses.selectSubject')} /></SelectTrigger>
                 <SelectContent>{subjects.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Program</Label>
+                <Label>{t('courses.program')}</Label>
                 <Select value={form.programType} onValueChange={(v) => { if (v) setForm({ ...form, programType: v }); }}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent><SelectItem value="MBA">MBA</SelectItem><SelectItem value="DBA">DBA</SelectItem></SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Language</Label>
+                <Label>{t('courses.language')}</Label>
                 <Select value={form.language} onValueChange={(v) => { if (v) setForm({ ...form, language: v }); }}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent><SelectItem value="en">English</SelectItem><SelectItem value="ar">Arabic</SelectItem></SelectContent>
+                  <SelectContent><SelectItem value="en">{t('courseOfferings.english')}</SelectItem><SelectItem value="ar">{t('courseOfferings.arabic')}</SelectItem></SelectContent>
                 </Select>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Group #</Label>
+                <Label>{t('courses.groupNumber')}</Label>
                 <Input type="number" min={1} max={9} value={form.groupNumber} onChange={(e) => setForm({ ...form, groupNumber: Number(e.target.value) })} />
               </div>
               <div className="space-y-2">
-                <Label>Delivery</Label>
+                <Label>{t('courses.delivery')}</Label>
                 <Select value={form.deliveryType} onValueChange={(v) => { if (v) setForm({ ...form, deliveryType: v }); }}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent><SelectItem value="internal">Internal</SelectItem><SelectItem value="external">External</SelectItem></SelectContent>
+                  <SelectContent><SelectItem value="internal">{t('courseOfferings.internal')}</SelectItem><SelectItem value="external">{t('courseOfferings.external')}</SelectItem></SelectContent>
                 </Select>
               </div>
             </div>
             {form.deliveryType === 'internal' && (
               <div className="space-y-2">
-                <Label>Semester</Label>
-                <Input value={form.semester} onChange={(e) => setForm({ ...form, semester: e.target.value })} placeholder="e.g. Fall 2026" />
+                <Label>{t('courses.semester')}</Label>
+                <Input value={form.semester} onChange={(e) => setForm({ ...form, semester: e.target.value })} placeholder={t('courses.semesterPlaceholder')} />
               </div>
             )}
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
-              <Button type="submit" disabled={createMutation.isPending}>Create</Button>
+              <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>{t('common.cancel')}</Button>
+              <Button type="submit" disabled={createMutation.isPending}>{t('common.create')}</Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -197,23 +199,23 @@ export default function AdminCoursesPage() {
       {/* Assign Instructor Dialog */}
       <Dialog open={!!assignDialog} onOpenChange={(open) => { if (!open) setAssignDialog(null); }}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Assign Instructor</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{t('courses.assignInstructor')}</DialogTitle></DialogHeader>
           {assignDialog && (
             <div className="space-y-4">
-              <p className="text-sm text-muted-foreground">{assignDialog.subjectName} — {assignDialog.programType} · Group {assignDialog.groupNumber}</p>
+              <p className="text-sm text-muted-foreground">{assignDialog.subjectName} — {assignDialog.programType} · {t('courses.group')} {assignDialog.groupNumber}</p>
               <Select
                 value={assignDialog.assignedInstructorId || ''}
                 onValueChange={(v) => assignMutation.mutate({ id: assignDialog.id, instructorId: v || null })}
               >
-                <SelectTrigger><SelectValue placeholder="Select instructor" /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder={t('courses.selectInstructor')} /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Unassign</SelectItem>
+                  <SelectItem value="">{t('courses.unassign')}</SelectItem>
                   {instructors.map((inst) => <SelectItem key={inst.id} value={inst.id}>{inst.firstName} {inst.lastName}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
           )}
-          <DialogFooter><Button variant="outline" onClick={() => setAssignDialog(null)}>Cancel</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={() => setAssignDialog(null)}>{t('common.cancel')}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

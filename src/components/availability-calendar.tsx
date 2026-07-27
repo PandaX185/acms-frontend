@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { api } from '@/lib/api';
 import { useAuthStore } from '@/stores/auth.store';
 import { Button } from '@/components/ui/button';
@@ -58,11 +58,13 @@ const MONTH_NAMES_AR = [
   'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
   'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
 ];
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const DAY_NAMES_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const DAY_NAMES_AR = ['أحد', 'إثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت'];
 
 export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCalendarProps) {
   const t = useTranslations();
-  const isArabic = t('nav.availability') === 'التوفر';
+  const locale = useLocale();
+  const isArabic = locale === 'ar';
   const currentUser = useAuthStore((s) => s.user);
   const isAdmin = currentUser?.role === 'admin';
   const queryClient = useQueryClient();
@@ -149,6 +151,7 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
   };
 
   const monthName = isArabic ? MONTH_NAMES_AR[currentMonth] : MONTH_NAMES_EN[currentMonth];
+  const dayNames = isArabic ? DAY_NAMES_AR : DAY_NAMES_EN;
   const selectedDayLectures = selectedDay ? lecturesByDate[selectedDay] || [] : [];
 
   // Admin: directly reschedule the lecture (single PATCH)
@@ -185,7 +188,7 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
       api.post('/reschedule-requests', { lectureId, reason, proposedDate: date, proposedStart: start, proposedEnd: end }),
     onSuccess: () => {
       closeReschedule();
-      alert('Reschedule request submitted');
+      alert(t('calendar.rescheduleSubmitted'));
     },
   });
 
@@ -229,6 +232,8 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
     }
   };
 
+  const getLanguageLabel = (lang: string) => lang === 'ar' ? t('lectures.arabic') : t('lectures.english');
+
   return (
     <div className="space-y-4">
       {/* Header: Month nav */}
@@ -242,12 +247,12 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
 
       {/* Stats */}
       <div className="text-sm text-muted-foreground text-center">
-        {lectures.length} lecture{lectures.length !== 1 ? 's' : ''} this month
+        {t('lectures.monthCount', { count: lectures.length })}
       </div>
 
       {/* Calendar Grid */}
       <div className="grid grid-cols-7 border rounded-lg overflow-hidden">
-        {DAY_NAMES.map((day) => (
+        {dayNames.map((day) => (
           <div key={day} className="border-b border-e bg-muted px-2 py-2 text-center text-xs font-medium last:border-e-0">
             {day}
           </div>
@@ -287,7 +292,7 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
                       </div>
                     ))}
                     {dayLectures.length > 3 && (
-                      <div className="text-[9px] text-muted-foreground text-center">+{dayLectures.length - 3} more</div>
+                      <div className="text-[9px] text-muted-foreground text-center">{t('common.more', { count: dayLectures.length - 3 })}</div>
                     )}
                   </div>
                 </>
@@ -301,7 +306,7 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
       {selectedDay && selectedDayLectures.length > 0 && (
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm">Lectures on {selectedDay} ({selectedDayLectures.length})</CardTitle>
+            <CardTitle className="text-sm">{t('lectures.lecturesOn', { date: selectedDay, count: selectedDayLectures.length })}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {selectedDayLectures.map((lec) => (
@@ -311,11 +316,11 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
                 onClick={() => setDetailLecture(lec)}
               >
                 <div className="flex items-center gap-3">
-                  <Badge variant="outline" className={STATUS_COLORS[lec.status]}>{lec.status}</Badge>
+                  <Badge variant="outline" className={STATUS_COLORS[lec.status]}>{t(`lectures.status.${lec.status}`)}</Badge>
                   <div>
-                    <p className="text-sm font-medium">Lecture #{lec.lectureNumber} — {lec.subjectName}</p>
+                    <p className="text-sm font-medium">{t('lectures.lectureNumber')} {lec.lectureNumber} — {lec.subjectName}</p>
                     <p className="text-xs text-muted-foreground">
-                      {lec.startTime?.slice(0, 5)}–{lec.endTime?.slice(0, 5)} · {lec.programType} · {lec.language} · Group {lec.groupNumber}
+                      {lec.startTime?.slice(0, 5)}–{lec.endTime?.slice(0, 5)} · {lec.programType} · {getLanguageLabel(lec.language)} · {t('courses.group')} {lec.groupNumber}
                     </p>
                   </div>
                 </div>
@@ -330,7 +335,7 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
       <Dialog open={!!detailLecture && !showReschedule} onOpenChange={(open) => { if (!open) { setDetailLecture(null); setShowReschedule(false); } }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Lecture #{detailLecture?.lectureNumber}</DialogTitle>
+            <DialogTitle>{t('lectures.detailTitle', { number: detailLecture?.lectureNumber ?? 0 })}</DialogTitle>
           </DialogHeader>
           {detailLecture && (
             <div className="space-y-3">
@@ -339,25 +344,25 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
                 detailLecture.status === 'completed' ? 'bg-green-100 text-green-800' :
                 detailLecture.status === 'cancelled' ? 'bg-red-100 text-red-800' :
                 'bg-yellow-100 text-yellow-800'
-              }>{detailLecture.status}</Badge>
+              }>{t(`lectures.status.${detailLecture.status}`)}</Badge>
               <div className="grid grid-cols-2 gap-3 text-sm">
-                <div><span className="text-muted-foreground">Subject</span><p className="font-medium">{detailLecture.subjectName}</p></div>
-                <div><span className="text-muted-foreground">Instructor</span><p className="font-medium">{detailLecture.instructorName}</p></div>
-                <div><span className="text-muted-foreground">Date</span><p className="font-medium">{toLocalDate(detailLecture.scheduledDate)}</p></div>
-                <div><span className="text-muted-foreground">Time</span><p className="font-medium">{detailLecture.startTime?.slice(0,5)} – {detailLecture.endTime?.slice(0,5)}</p></div>
-                <div><span className="text-muted-foreground">Program</span><p className="font-medium">{detailLecture.programType}</p></div>
-                <div><span className="text-muted-foreground">Language</span><p className="font-medium">{detailLecture.language === 'ar' ? 'Arabic' : 'English'}</p></div>
-                <div><span className="text-muted-foreground">Group</span><p className="font-medium">{detailLecture.groupNumber}</p></div>
+                <div><span className="text-muted-foreground">{t('lectures.subject')}</span><p className="font-medium">{detailLecture.subjectName}</p></div>
+                <div><span className="text-muted-foreground">{t('lectures.instructor')}</span><p className="font-medium">{detailLecture.instructorName}</p></div>
+                <div><span className="text-muted-foreground">{t('calendar.date')}</span><p className="font-medium">{toLocalDate(detailLecture.scheduledDate)}</p></div>
+                <div><span className="text-muted-foreground">{t('calendar.time')}</span><p className="font-medium">{detailLecture.startTime?.slice(0,5)} – {detailLecture.endTime?.slice(0,5)}</p></div>
+                <div><span className="text-muted-foreground">{t('lectures.program')}</span><p className="font-medium">{detailLecture.programType}</p></div>
+                <div><span className="text-muted-foreground">{t('lectures.language')}</span><p className="font-medium">{getLanguageLabel(detailLecture.language)}</p></div>
+                <div><span className="text-muted-foreground">{t('lectures.group')}</span><p className="font-medium">{detailLecture.groupNumber}</p></div>
               </div>
             </div>
           )}
           <DialogFooter className="gap-2">
             {(detailLecture?.status === 'scheduled' || detailLecture?.status === 'rescheduled') && (
               <Button variant="outline" onClick={() => openReschedule(detailLecture)}>
-                {isAdmin ? 'Reschedule' : 'Request Reschedule'}
+                {isAdmin ? t('calendar.reschedule') : t('calendar.requestReschedule')}
               </Button>
             )}
-            <Button variant="outline" onClick={() => setDetailLecture(null)}>Close</Button>
+            <Button variant="outline" onClick={() => setDetailLecture(null)}>{t('common.close')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -367,44 +372,44 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {isAdmin ? 'Reschedule Lecture' : 'Request Reschedule'}
+              {isAdmin ? t('calendar.rescheduleLecture') : t('calendar.requestReschedule')}
             </DialogTitle>
           </DialogHeader>
           <form onSubmit={handleReschedule} className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Lecture #{detailLecture?.lectureNumber} — {detailLecture?.subjectName}
+              {t('lectures.lectureNumber')} {detailLecture?.lectureNumber} — {detailLecture?.subjectName}
             </p>
             <div className="space-y-2">
-              <Label>New Date</Label>
+              <Label>{t('calendar.newDate')}</Label>
               <Input type="date" value={rescheduleDate} onChange={(e) => setRescheduleDate(e.target.value)} required />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>New Start Time</Label>
+                <Label>{t('calendar.newStartTime')}</Label>
                 <Input type="time" value={rescheduleStart} onChange={(e) => setRescheduleStart(e.target.value)} required />
               </div>
               <div className="space-y-2">
-                <Label>New End Time</Label>
+                <Label>{t('calendar.newEndTime')}</Label>
                 <Input type="time" value={rescheduleEnd} onChange={(e) => setRescheduleEnd(e.target.value)} required />
               </div>
             </div>
             {!isAdmin && (
               <div className="space-y-2">
-                <Label>Reason</Label>
-                <Textarea value={rescheduleReason} onChange={(e) => setRescheduleReason(e.target.value)} placeholder="Why do you need to reschedule?" required />
+                <Label>{t('calendar.reason')}</Label>
+                <Textarea value={rescheduleReason} onChange={(e) => setRescheduleReason(e.target.value)} placeholder={t('calendar.reasonPlaceholder')} required />
               </div>
             )}
             <DialogFooter className="gap-2">
-              <Button type="button" variant="outline" onClick={closeReschedule}>Cancel</Button>
+              <Button type="button" variant="outline" onClick={closeReschedule}>{t('common.cancel')}</Button>
               <Button type="submit" disabled={adminRescheduleMutation.isPending || instructorRescheduleMutation.isPending}>
-                {isAdmin ? 'Reschedule' : 'Submit Request'}
+                {isAdmin ? t('calendar.reschedule') : t('calendar.submitRequest')}
               </Button>
             </DialogFooter>
           </form>
         </DialogContent>
       </Dialog>
 
-      {isLoading && <p className="text-sm text-muted-foreground text-center">Loading lectures...</p>}
+      {isLoading && <p className="text-sm text-muted-foreground text-center">{t('lectures.loading')}</p>}
     </div>
   );
 }

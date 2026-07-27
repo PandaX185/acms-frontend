@@ -72,18 +72,18 @@ export default function ReschedulePage() {
       <h1 className="text-2xl font-bold">{t('reschedule.title')}</h1>
 
       <Select value={statusFilter} onValueChange={(v) => { if (v) setStatusFilter(v); }}>
-        <SelectTrigger className="w-40"><SelectValue placeholder="All Statuses" /></SelectTrigger>
+        <SelectTrigger className="w-40"><SelectValue placeholder={t('reschedule.allStatuses')} /></SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">All</SelectItem>
-          <SelectItem value="pending">Pending</SelectItem>
-          <SelectItem value="approved">Approved</SelectItem>
-          <SelectItem value="rejected">Rejected</SelectItem>
+          <SelectItem value="all">{t('reschedule.all')}</SelectItem>
+          <SelectItem value="pending">{t('reschedule.pending')}</SelectItem>
+          <SelectItem value="approved">{t('reschedule.approved')}</SelectItem>
+          <SelectItem value="rejected">{t('reschedule.rejected')}</SelectItem>
         </SelectContent>
       </Select>
 
       <Card>
         <CardHeader>
-          <CardTitle>{requests.length} requests</CardTitle>
+          <CardTitle>{t('reschedule.requestCount', { count: requests.length })}</CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
@@ -100,23 +100,23 @@ export default function ReschedulePage() {
                         #{r.lectureNumber} — {r.subjectName} ({r.programType} #{r.groupNumber})
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        Requested by {r.requesterName} | Instructor: {r.instructorName}
+                        {t('reschedule.requestedBy')} {r.requesterName} | {t('reschedule.instructorLabel')} {r.instructorName}
                       </p>
                     </div>
-                    <Badge variant={STATUS_COLORS[r.status] as any}>{r.status}</Badge>
+                    <Badge variant={STATUS_COLORS[r.status] as any}>{t(`reschedule.${r.status}`)}</Badge>
                   </div>
                   <div className="grid grid-cols-2 gap-4 text-sm">
                     <div>
-                      <p className="font-medium">Original:</p>
+                      <p className="font-medium">{t('reschedule.original')}</p>
                       <p>{r.originalDate} | {r.originalStart?.slice(0, 5)}–{r.originalEnd?.slice(0, 5)}</p>
                     </div>
                     <div>
-                      <p className="font-medium">Proposed:</p>
-                      <p>{r.proposedDate || 'N/A'} | {r.proposedStart?.slice(0, 5) || '?'}–{r.proposedEnd?.slice(0, 5) || '?'}</p>
+                      <p className="font-medium">{t('reschedule.proposed')}</p>
+                      <p>{r.proposedDate || t('common.notAvailable')} | {r.proposedStart?.slice(0, 5) || '?'}–{r.proposedEnd?.slice(0, 5) || '?'}</p>
                     </div>
                   </div>
-                  <p className="text-sm"><strong>Reason:</strong> {r.reason}</p>
-                  {r.adminNotes && <p className="text-sm text-muted-foreground"><strong>Admin notes:</strong> {r.adminNotes}</p>}
+                  <p className="text-sm"><strong>{t('reschedule.reasonLabel')}</strong> {r.reason}</p>
+                  {r.adminNotes && <p className="text-sm text-muted-foreground"><strong>{t('reschedule.adminNotesLabel')}</strong> {r.adminNotes}</p>}
                   {r.status === 'pending' && (
                     <Button variant="outline" size="sm" onClick={() => {
                       setResolveForm({
@@ -146,7 +146,7 @@ export default function ReschedulePage() {
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Decision</Label>
+              <Label>{t('reschedule.decision')}</Label>
               <Select value={resolveForm.decision} onValueChange={(v) => { if (v) setResolveForm({ ...resolveForm, decision: v as any }); }}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -158,18 +158,18 @@ export default function ReschedulePage() {
             {resolveForm.decision === 'approved' && (
               <>
                 <div className="space-y-2">
-                  <Label>New Date</Label>
+                  <Label>{t('reschedule.newDate')}</Label>
                   <Input type="date" value={resolveForm.newDate}
                     onChange={(e) => setResolveForm({ ...resolveForm, newDate: e.target.value })} />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Start Time</Label>
+                    <Label>{t('reschedule.startTime')}</Label>
                     <Input type="time" value={resolveForm.newStart}
                       onChange={(e) => setResolveForm({ ...resolveForm, newStart: e.target.value })} />
                   </div>
                   <div className="space-y-2">
-                    <Label>End Time</Label>
+                    <Label>{t('reschedule.endTime')}</Label>
                     <Input type="time" value={resolveForm.newEnd}
                       onChange={(e) => setResolveForm({ ...resolveForm, newEnd: e.target.value })} />
                   </div>

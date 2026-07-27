@@ -29,17 +29,19 @@ export default function InstructorCoursesPage() {
 
   const offerings: CourseOffering[] = (offeringsData as any)?.data?.data ?? (offeringsData as any)?.data ?? [];
 
+  const getLanguageLabel = (lang: string) => lang === 'ar' ? t('courseOfferings.arabic') : t('courseOfferings.english');
+
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">{t('nav.courses')}</h1>
-        <p className="text-sm text-muted-foreground">Your assigned courses</p>
+        <p className="text-sm text-muted-foreground">{t('courses.assignedCourses')}</p>
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Loading...</p>
+        <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
       ) : offerings.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No courses assigned to you yet</p>
+        <p className="text-sm text-muted-foreground">{t('courses.noCoursesAssigned')}</p>
       ) : (
         <div className="space-y-3">
           {offerings.map((offering) => (
@@ -49,7 +51,7 @@ export default function InstructorCoursesPage() {
                   <div>
                     <p className="font-medium">{offering.subjectName}</p>
                     <p className="text-sm text-muted-foreground">
-                      {offering.programType} · {offering.language === 'ar' ? 'Arabic' : 'English'} · Group {offering.groupNumber} · {offering.deliveryType}
+                      {offering.programType} · {getLanguageLabel(offering.language)} · {t('courses.group')} {offering.groupNumber} · {offering.deliveryType}
                       {offering.semester ? ` · ${offering.semester}` : ''}
                     </p>
                   </div>

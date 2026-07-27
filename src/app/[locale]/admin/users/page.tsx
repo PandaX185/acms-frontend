@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -38,6 +38,7 @@ interface User {
 
 export default function UsersPage() {
   const t = useTranslations();
+  const locale = useLocale();
   const queryClient = useQueryClient();
   const router = useRouter();
   const [search, setSearch] = useState('');
@@ -104,7 +105,7 @@ export default function UsersPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">{t('nav.users') || 'Users'}</h1>
+        <h1 className="text-2xl font-bold">{t('users.title')}</h1>
         <Button onClick={openCreate}>{t('common.create')}</Button>
       </div>
 
@@ -116,9 +117,9 @@ export default function UsersPage() {
           className="max-w-sm"
         />
         <Select value={roleFilter} onValueChange={(v) => { if (v) setRoleFilter(v); setPage(1); }}>
-          <SelectTrigger className="w-40"><SelectValue placeholder="All Roles" /></SelectTrigger>
+          <SelectTrigger className="w-40"><SelectValue placeholder={t('users.allRoles')} /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Roles</SelectItem>
+            <SelectItem value="all">{t('users.allRoles')}</SelectItem>
             <SelectItem value="admin">{t('roles.admin')}</SelectItem>
             <SelectItem value="instructor">{t('roles.instructor')}</SelectItem>
           </SelectContent>
@@ -127,7 +128,7 @@ export default function UsersPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>{total} users</CardTitle>
+          <CardTitle>{t('users.userCount', { count: total })}</CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
@@ -150,7 +151,7 @@ export default function UsersPage() {
                       {user.status}
                     </Badge>
                     <Button variant="outline" size="sm" onClick={() => router.push(`/en/admin/availability?userId=${user.id}&userName=${encodeURIComponent(`${user.firstName} ${user.lastName}`)}`)}>
-                      Show Availability
+                      {t('users.showAvailability')}
                     </Button>
                     <Button variant="outline" size="sm" onClick={() => openEdit(user)}>
                       {t('common.edit')}
@@ -169,7 +170,7 @@ export default function UsersPage() {
       {total > 20 && (
         <div className="flex justify-center gap-2">
           <Button variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>{t('common.back')}</Button>
-          <span className="flex items-center px-4 text-sm text-muted-foreground">Page {page} of {Math.ceil(total / 20)}</span>
+          <span className="flex items-center px-4 text-sm text-muted-foreground">{t('common.pageXofY', { current: page, total: Math.ceil(total / 20) })}</span>
           <Button variant="outline" disabled={page * 20 >= total} onClick={() => setPage(page + 1)}>{t('common.next')}</Button>
         </div>
       )}
@@ -178,16 +179,16 @@ export default function UsersPage() {
       <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) resetForm(); }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editingUser ? t('common.edit') : t('common.create')} User</DialogTitle>
+            <DialogTitle>{editingUser ? t('common.edit') : t('common.create')} {t('users.userSuffix')}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>{t('courseOfferings.language') === 'اللغة' ? 'الاسم الأول' : 'First Name'}</Label>
+                <Label>{t('users.firstName')}</Label>
                 <Input value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} required />
               </div>
               <div className="space-y-2">
-                <Label>{t('courseOfferings.language') === 'اللغة' ? 'اسم العائلة' : 'Last Name'}</Label>
+                <Label>{t('users.lastName')}</Label>
                 <Input value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} required />
               </div>
             </div>
@@ -196,11 +197,11 @@ export default function UsersPage() {
               <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
             </div>
             <div className="space-y-2">
-              <Label>{t('auth.password')} {editingUser && '(leave blank to keep)'}</Label>
+              <Label>{t('auth.password')} {editingUser && t('users.leaveBlankToKeep')}</Label>
               <Input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required={!editingUser} />
             </div>
             <div className="space-y-2">
-              <Label>{t('courseOfferings.language') === 'اللغة' ? 'الدور' : 'Role'}</Label>
+              <Label>{t('users.role')}</Label>
               <Select value={form.role} onValueChange={(v: any) => setForm({ ...form, role: v })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
