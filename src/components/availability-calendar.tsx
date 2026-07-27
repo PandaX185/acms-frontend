@@ -351,7 +351,7 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
             </div>
           )}
           <DialogFooter className="gap-2">
-            {detailLecture?.status === 'scheduled' && (
+            {(detailLecture?.status === 'scheduled' || detailLecture?.status === 'rescheduled') && (
               <Button variant="outline" onClick={() => openReschedule(detailLecture)}>
                 {isAdmin ? 'Reschedule' : 'Request Reschedule'}
               </Button>
