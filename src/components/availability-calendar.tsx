@@ -79,6 +79,14 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
   const [rescheduleEnd, setRescheduleEnd] = useState('');
   const [rescheduleReason, setRescheduleReason] = useState('');
 
+  // Parse UTC timestamp to local date string (YYYY-MM-DD)
+  // PostgreSQL DATE columns serialize as midnight UTC, but the actual date
+  // is in the server's timezone (UTC+3). We need to parse in local timezone.
+  const toLocalDate = (utcStr: string) => {
+    const d = new Date(utcStr);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+
   const monthStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
   const targetUserId = userId || currentUser?.id;
 
@@ -102,7 +110,7 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
   const lecturesByDate = useMemo(() => {
     const map: Record<string, Lecture[]> = {};
     for (const lec of lectures) {
-      const date = lec.scheduledDate.split('T')[0];
+      const date = toLocalDate(lec.scheduledDate);
       if (!map[date]) map[date] = [];
       map[date].push(lec);
     }
@@ -182,7 +190,7 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
 
   const openReschedule = (lec: Lecture) => {
     setShowReschedule(true);
-    setRescheduleDate(lec.scheduledDate.split('T')[0]);
+    setRescheduleDate(toLocalDate(lec.scheduledDate));
     setRescheduleStart(lec.startTime?.slice(0, 5) || '09:00');
     setRescheduleEnd(lec.endTime?.slice(0, 5) || '11:00');
     setRescheduleReason('');
@@ -334,7 +342,7 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div><span className="text-muted-foreground">Subject</span><p className="font-medium">{detailLecture.subjectName}</p></div>
                 <div><span className="text-muted-foreground">Instructor</span><p className="font-medium">{detailLecture.instructorName}</p></div>
-                <div><span className="text-muted-foreground">Date</span><p className="font-medium">{detailLecture.scheduledDate}</p></div>
+                <div><span className="text-muted-foreground">Date</span><p className="font-medium">{toLocalDate(detailLecture.scheduledDate)}</p></div>
                 <div><span className="text-muted-foreground">Time</span><p className="font-medium">{detailLecture.startTime?.slice(0,5)} – {detailLecture.endTime?.slice(0,5)}</p></div>
                 <div><span className="text-muted-foreground">Program</span><p className="font-medium">{detailLecture.programType}</p></div>
                 <div><span className="text-muted-foreground">Language</span><p className="font-medium">{detailLecture.language === 'ar' ? 'Arabic' : 'English'}</p></div>
