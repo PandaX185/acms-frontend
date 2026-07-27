@@ -4,17 +4,17 @@ import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { api } from '@/lib/api';
+import { useAuthStore } from '@/stores/auth.store';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { Input } from '@/components/ui/input';
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
 
 interface Lecture {
   id: string;
@@ -32,17 +32,11 @@ interface Lecture {
   instructorName: string;
 }
 
-interface CalendarProps {
-  /** If provided, filter lectures by this instructor. If not, show all (admin view). */
-  instructorId?: string;
-  /** Show instructor selector dropdown (admin only) */
-  showInstructorSelector?: boolean;
+interface AvailabilityCalendarProps {
+  /** Override userId to show another user's lectures (admin viewing from users page). Falls back to current user. */
+  userId?: string;
   /** Called when a lecture card is clicked */
   onLectureClick?: (lecture: Lecture) => void;
-  /** Called when an empty day cell is clicked */
-  onDayClick?: (date: string) => void;
-  /** Whether the calendar is read-only (instructor view) */
-  readOnly?: boolean;
 }
 
 const STATUS_COLORS: Record<string, string> = {
@@ -62,51 +56,35 @@ const MONTH_NAMES_AR = [
 ];
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-export function AvailabilityCalendar({
-  instructorId,
-  showInstructorSelector = false,
-  onLectureClick,
-  onDayClick,
-  readOnly = false,
-}: CalendarProps) {
+export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCalendarProps) {
   const t = useTranslations();
   const isArabic = t('nav.availability') === 'التوفر';
+  const currentUser = useAuthStore((s) => s.user);
 
   const today = new Date();
   const [currentMonth, setCurrentMonth] = useState(today.getMonth());
   const [currentYear, setCurrentYear] = useState(today.getFullYear());
-  const [selectedInstructor, setSelectedInstructor] = useState<string>(instructorId || 'all');
-  const [jumpMonth, setJumpMonth] = useState('');
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const [detailLecture, setDetailLecture] = useState<Lecture | null>(null);
 
   const monthStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+  const targetUserId = userId || currentUser?.id;
 
   // Fetch lectures for the current month
   const { data: lecturesData, isLoading } = useQuery({
-    queryKey: ['lectures', 'calendar', monthStr, selectedInstructor],
+    queryKey: ['lectures', 'calendar', monthStr, targetUserId],
     queryFn: () => {
       const params = new URLSearchParams({ month: monthStr });
-      if (selectedInstructor !== 'all') params.set('instructorId', selectedInstructor);
+      if (targetUserId) params.set('instructorId', targetUserId);
       return api.get<Lecture[]>(`/lectures?${params.toString()}`);
     },
-  });
-
-  // Fetch instructors for selector
-  const { data: instructorsData } = useQuery({
-    queryKey: ['users', 'instructors'],
-    queryFn: () => api.get<{ id: string; firstName: string; lastName: string }[]>('/users?role=instructor&limit=100'),
-    enabled: showInstructorSelector,
+    enabled: !!targetUserId,
   });
 
   const lectures: Lecture[] = useMemo(() => {
     const raw = (lecturesData as any)?.data?.data ?? (lecturesData as any)?.data ?? [];
     return Array.isArray(raw) ? raw : [];
   }, [lecturesData]);
-
-  const instructors: { id: string; firstName: string; lastName: string }[] = useMemo(() => {
-    const raw = (instructorsData as any)?.data?.data ?? (instructorsData as any)?.data ?? [];
-    return Array.isArray(raw) ? raw : [];
-  }, [instructorsData]);
 
   // Group lectures by date
   const lecturesByDate = useMemo(() => {
@@ -125,7 +103,6 @@ export function AvailabilityCalendar({
     const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
     const days: { date: string; dayNum: number; isToday: boolean }[] = [];
 
-    // Pad start
     for (let i = 0; i < firstDay; i++) {
       days.push({ date: '', dayNum: 0, isToday: false });
     }
@@ -139,33 +116,15 @@ export function AvailabilityCalendar({
   }, [currentMonth, currentYear]);
 
   const prevMonth = () => {
-    if (currentMonth === 0) {
-      setCurrentMonth(11);
-      setCurrentYear(currentYear - 1);
-    } else {
-      setCurrentMonth(currentMonth - 1);
-    }
+    if (currentMonth === 0) { setCurrentMonth(11); setCurrentYear(currentYear - 1); }
+    else { setCurrentMonth(currentMonth - 1); }
     setSelectedDay(null);
   };
 
   const nextMonth = () => {
-    if (currentMonth === 11) {
-      setCurrentMonth(0);
-      setCurrentYear(currentYear + 1);
-    } else {
-      setCurrentMonth(currentMonth + 1);
-    }
+    if (currentMonth === 11) { setCurrentMonth(0); setCurrentYear(currentYear + 1); }
+    else { setCurrentMonth(currentMonth + 1); }
     setSelectedDay(null);
-  };
-
-  const handleJump = () => {
-    if (!jumpMonth) return;
-    const [y, m] = jumpMonth.split('-').map(Number);
-    if (y && m) {
-      setCurrentYear(y);
-      setCurrentMonth(m - 1);
-      setSelectedDay(null);
-    }
   };
 
   const monthName = isArabic ? MONTH_NAMES_AR[currentMonth] : MONTH_NAMES_EN[currentMonth];
@@ -173,63 +132,28 @@ export function AvailabilityCalendar({
 
   return (
     <div className="space-y-4">
-      {/* Header: Month nav + search + instructor selector */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={prevMonth}>←</Button>
-          <h2 className="text-lg font-semibold min-w-[180px] text-center">
-            {monthName} {currentYear}
-          </h2>
-          <Button variant="outline" size="sm" onClick={nextMonth}>→</Button>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1">
-            <Input
-              type="month"
-              value={jumpMonth}
-              onChange={(e) => setJumpMonth(e.target.value)}
-              className="w-40 h-8 text-sm"
-            />
-            <Button variant="outline" size="sm" onClick={handleJump} className="h-8">
-              Go
-            </Button>
-          </div>
-
-          {showInstructorSelector && (
-            <Select value={selectedInstructor} onValueChange={(v) => { if (v) setSelectedInstructor(v); }}>
-              <SelectTrigger className="w-56 h-8">
-                <SelectValue placeholder="All Instructors" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Instructors</SelectItem>
-                {instructors.map((inst) => (
-                  <SelectItem key={inst.id} value={inst.id}>
-                    {inst.firstName} {inst.lastName}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-        </div>
+      {/* Header: Month nav */}
+      <div className="flex items-center justify-center gap-4">
+        <Button variant="outline" size="sm" onClick={prevMonth}>←</Button>
+        <h2 className="text-lg font-semibold min-w-[180px] text-center">
+          {monthName} {currentYear}
+        </h2>
+        <Button variant="outline" size="sm" onClick={nextMonth}>→</Button>
       </div>
 
       {/* Stats */}
-      <div className="flex gap-4 text-sm text-muted-foreground">
-        <span>Total lectures: {lectures.length}</span>
-        {selectedDay && <span>On {selectedDay}: {selectedDayLectures.length} lectures</span>}
+      <div className="text-sm text-muted-foreground text-center">
+        {lectures.length} lecture{lectures.length !== 1 ? 's' : ''} this month
       </div>
 
       {/* Calendar Grid */}
       <div className="grid grid-cols-7 border rounded-lg overflow-hidden">
-        {/* Day headers */}
         {DAY_NAMES.map((day) => (
           <div key={day} className="border-b border-r bg-muted px-2 py-2 text-center text-xs font-medium last:border-r-0">
             {day}
           </div>
         ))}
 
-        {/* Day cells */}
         {calendarDays.map((cell, i) => {
           const dayLectures = cell.date ? lecturesByDate[cell.date] || [] : [];
           const isSelected = selectedDay === cell.date;
@@ -243,12 +167,7 @@ export function AvailabilityCalendar({
                 cell.isToday ? 'bg-blue-50' :
                 'hover:bg-muted/50 cursor-pointer'
               }`}
-              onClick={() => {
-                if (cell.date) {
-                  setSelectedDay(isSelected ? null : cell.date);
-                  if (!isSelected) onDayClick?.(cell.date);
-                }
-              }}
+              onClick={() => { if (cell.date) setSelectedDay(isSelected ? null : cell.date); }}
             >
               {cell.date && (
                 <>
@@ -262,19 +181,14 @@ export function AvailabilityCalendar({
                         className={`rounded px-1 py-0.5 text-[10px] border cursor-pointer truncate ${
                           STATUS_COLORS[lec.status] || 'bg-gray-100 text-gray-800'
                         }`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onLectureClick?.(lec);
-                        }}
+                        onClick={(e) => { e.stopPropagation(); onLectureClick?.(lec); }}
                         title={`${lec.subjectName} — ${lec.startTime?.slice(0,5)}–${lec.endTime?.slice(0,5)}`}
                       >
                         {lec.startTime?.slice(0, 5)} {lec.subjectName?.slice(0, 12)}
                       </div>
                     ))}
                     {dayLectures.length > 3 && (
-                      <div className="text-[9px] text-muted-foreground text-center">
-                        +{dayLectures.length - 3} more
-                      </div>
+                      <div className="text-[9px] text-muted-foreground text-center">+{dayLectures.length - 3} more</div>
                     )}
                   </div>
                 </>
@@ -288,30 +202,21 @@ export function AvailabilityCalendar({
       {selectedDay && selectedDayLectures.length > 0 && (
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm">
-              Lectures on {selectedDay} ({selectedDayLectures.length})
-            </CardTitle>
+            <CardTitle className="text-sm">Lectures on {selectedDay} ({selectedDayLectures.length})</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {selectedDayLectures.map((lec) => (
               <div
                 key={lec.id}
                 className="flex items-center justify-between rounded-lg border p-3 hover:bg-muted/50 cursor-pointer transition-colors"
-                onClick={() => onLectureClick?.(lec)}
+                onClick={() => setDetailLecture(lec)}
               >
                 <div className="flex items-center gap-3">
-                  <Badge variant="outline" className={STATUS_COLORS[lec.status]}>
-                    {lec.status}
-                  </Badge>
+                  <Badge variant="outline" className={STATUS_COLORS[lec.status]}>{lec.status}</Badge>
                   <div>
-                    <p className="text-sm font-medium">
-                      Lecture #{lec.lectureNumber} — {lec.subjectName}
-                    </p>
+                    <p className="text-sm font-medium">Lecture #{lec.lectureNumber} — {lec.subjectName}</p>
                     <p className="text-xs text-muted-foreground">
                       {lec.startTime?.slice(0, 5)}–{lec.endTime?.slice(0, 5)} · {lec.programType} · {lec.language} · Group {lec.groupNumber}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {lec.instructorName}
                     </p>
                   </div>
                 </div>
@@ -322,7 +227,38 @@ export function AvailabilityCalendar({
         </Card>
       )}
 
-      {isLoading && <p className="text-sm text-muted-foreground">Loading lectures...</p>}
+      {/* Lecture Detail Dialog */}
+      <Dialog open={!!detailLecture} onOpenChange={(open) => { if (!open) setDetailLecture(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Lecture #{detailLecture?.lectureNumber}</DialogTitle>
+          </DialogHeader>
+          {detailLecture && (
+            <div className="space-y-3">
+              <Badge variant="outline" className={
+                detailLecture.status === 'scheduled' ? 'bg-blue-100 text-blue-800' :
+                detailLecture.status === 'completed' ? 'bg-green-100 text-green-800' :
+                detailLecture.status === 'cancelled' ? 'bg-red-100 text-red-800' :
+                'bg-yellow-100 text-yellow-800'
+              }>{detailLecture.status}</Badge>
+              <div className="grid grid-cols-2 gap-3 text-sm">
+                <div><span className="text-muted-foreground">Subject</span><p className="font-medium">{detailLecture.subjectName}</p></div>
+                <div><span className="text-muted-foreground">Instructor</span><p className="font-medium">{detailLecture.instructorName}</p></div>
+                <div><span className="text-muted-foreground">Date</span><p className="font-medium">{detailLecture.scheduledDate}</p></div>
+                <div><span className="text-muted-foreground">Time</span><p className="font-medium">{detailLecture.startTime?.slice(0,5)} – {detailLecture.endTime?.slice(0,5)}</p></div>
+                <div><span className="text-muted-foreground">Program</span><p className="font-medium">{detailLecture.programType}</p></div>
+                <div><span className="text-muted-foreground">Language</span><p className="font-medium">{detailLecture.language === 'ar' ? 'Arabic' : 'English'}</p></div>
+                <div><span className="text-muted-foreground">Group</span><p className="font-medium">{detailLecture.groupNumber}</p></div>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDetailLecture(null)}>Close</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {isLoading && <p className="text-sm text-muted-foreground text-center">Loading lectures...</p>}
     </div>
   );
 }

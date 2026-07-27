@@ -10,8 +10,6 @@ const adminLinks = [
   { key: 'subjects', path: 'subjects' },
   { key: 'courses', path: 'courses' },
   { key: 'availability', path: 'availability' },
-  { key: 'lectures', path: 'lectures' },
-  { key: 'scheduling', path: 'scheduling' },
   { key: 'reschedule', path: 'reschedule' },
 ] as const;
 
