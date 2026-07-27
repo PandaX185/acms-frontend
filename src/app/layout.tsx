@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { HtmlAttributes } from '@/components/layout/html-attributes';
 
 export const metadata: Metadata = {
   title: 'ACMS - Academy Course Management System',
@@ -12,5 +11,22 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <HtmlAttributes>{children}</HtmlAttributes>;
+  return (
+    <html lang="en" dir="ltr">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                var locale = (window.location.pathname.split('/')[1] || 'en');
+                document.documentElement.lang = locale;
+                document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
+              })();
+            `,
+          }}
+        />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
 }
