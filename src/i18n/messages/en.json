@@ -26,18 +26,12 @@
     "loginSubtitle": "Academy Course Management System"
   },
   "nav": {
-    "dashboard": "Dashboard",
     "subjects": "Subjects",
-    "courseOfferings": "Course Offerings",
-    "instructors": "Instructors",
-    "schedule": "Schedule",
+    "courses": "Courses",
     "reschedule": "Reschedule Requests",
-    "notifications": "Notifications",
     "users": "Users",
-    "settings": "Settings",
-    "myCourses": "My Courses",
-    "mySchedule": "My Schedule",
-    "availability": "Availability"
+    "availability": "Availability",
+    "lectures": "Lectures"
   },
   "roles": {
     "admin": "Admin",

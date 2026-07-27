@@ -22,7 +22,7 @@ export default function LoginPage() {
   useEffect(() => {
     if (isAuthenticated() && user) {
       const prefix = user.role === 'admin' ? 'admin' : 'instructor';
-      router.replace(`/${locale}/${prefix}/dashboard`);
+      router.replace(`/${locale}/${prefix}/availability`);
     }
   }, [isAuthenticated, user, router, locale]);
 
@@ -50,7 +50,7 @@ export default function LoginPage() {
           res.data.refreshToken,
         );
         const prefix = res.data.user.role === 'admin' ? 'admin' : 'instructor';
-        router.push(`/${locale}/${prefix}/dashboard`);
+        router.push(`/${locale}/${prefix}/availability`);
       } else {
         setError(res.error?.message || 'Login failed');
       }

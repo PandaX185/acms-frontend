@@ -10,7 +10,7 @@ export default function Home() {
 
   useEffect(() => {
     if (isAuthenticated) {
-      router.replace('/en/admin/dashboard');
+      router.replace('/en/admin/availability');
     } else {
       router.replace('/en/login');
     }

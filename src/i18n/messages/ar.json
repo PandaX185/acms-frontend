@@ -26,18 +26,12 @@
     "loginSubtitle": "نظام إدارة الدورات الأكاديمية"
   },
   "nav": {
-    "dashboard": "لوحة التحكم",
     "subjects": "المواد",
-    "courseOfferings": "الدورات",
-    "instructors": "المدرسين",
-    "schedule": "الجدول",
+    "courses": "الدورات",
     "reschedule": "طلبات إعادة الجدولة",
-    "notifications": "الإشعارات",
     "users": "المستخدمين",
-    "settings": "الإعدادات",
-    "myCourses": "دوري",
-    "mySchedule": "جدولي",
-    "availability": "التوفر"
+    "availability": "التوفر",
+    "lectures": "المحاضرات"
   },
   "roles": {
     "admin": "مدير",
