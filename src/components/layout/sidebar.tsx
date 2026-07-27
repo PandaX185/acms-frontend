@@ -37,7 +37,7 @@ export function Sidebar() {
   const prefix = user?.role === 'admin' ? 'admin' : 'instructor';
 
   return (
-    <aside className="flex h-screen w-64 flex-col border-r bg-card">
+    <aside className="flex h-screen w-64 flex-col border-e bg-card">
       <div className="border-b p-6">
         <h1 className="text-lg font-bold">ACMS</h1>
         <p className="text-sm text-muted-foreground capitalize">{user?.role}</p>

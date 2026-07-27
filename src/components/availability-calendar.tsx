@@ -248,7 +248,7 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
       {/* Calendar Grid */}
       <div className="grid grid-cols-7 border rounded-lg overflow-hidden">
         {DAY_NAMES.map((day) => (
-          <div key={day} className="border-b border-r bg-muted px-2 py-2 text-center text-xs font-medium last:border-r-0">
+          <div key={day} className="border-b border-e bg-muted px-2 py-2 text-center text-xs font-medium last:border-e-0">
             {day}
           </div>
         ))}
@@ -260,7 +260,7 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
           return (
             <div
               key={i}
-              className={`min-h-[100px] border-b border-r p-1.5 last:border-r-0 transition-colors ${
+              className={`min-h-[100px] border-b border-e p-1.5 last:border-e-0 transition-colors ${
                 !cell.date ? 'bg-gray-50' :
                 isSelected ? 'bg-primary/5 ring-2 ring-primary' :
                 cell.isToday ? 'bg-blue-50' :
