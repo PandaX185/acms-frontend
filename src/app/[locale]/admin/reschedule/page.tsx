@@ -60,11 +60,12 @@ export default function ReschedulePage() {
       api.patch(`/reschedule-requests/${id}/resolve`, dto),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['rescheduleRequests'] });
+      queryClient.invalidateQueries({ queryKey: ['lectures', 'calendar'] });
       setResolveDialog(null);
     },
   });
 
-  const requests = data?.data || [];
+  const requests: RescheduleRequest[] = (data as any)?.data?.data ?? (data as any)?.data ?? [];
 
   return (
     <div className="space-y-6">
