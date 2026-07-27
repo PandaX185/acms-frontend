@@ -21,7 +21,8 @@
     "confirmDeleteLecture": "Delete this lecture?",
     "notAssigned": "Not assigned",
     "notAvailable": "N/A",
-    "more": "+{count} more"
+    "more": "+{count} more",
+    "createdAt": "Created at"
   },
   "auth": {
     "login": "Login",

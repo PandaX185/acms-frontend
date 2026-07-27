@@ -58,8 +58,8 @@ const MONTH_NAMES_AR = [
   'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
   'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
 ];
-const DAY_NAMES_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const DAY_NAMES_AR = ['أحد', 'إثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت'];
+const DAY_NAMES_EN = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+const DAY_NAMES_AR = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
 
 export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCalendarProps) {
   const t = useTranslations();
@@ -120,9 +120,10 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
     return map;
   }, [lectures]);
 
-  // Build calendar grid
+  // Build calendar grid (week starts Saturday)
   const calendarDays = useMemo(() => {
-    const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+    const firstDayRaw = new Date(currentYear, currentMonth, 1).getDay(); // 0=Sun..6=Sat
+    const firstDay = (firstDayRaw + 1) % 7; // Shift: Sat=0, Sun=1, ... Fri=6
     const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
     const days: { date: string; dayNum: number; isToday: boolean }[] = [];
 
@@ -236,13 +237,17 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
 
   return (
     <div className="space-y-4">
-      {/* Header: Month nav */}
+      {/* Header: Month nav — icons swap in RTL */}
       <div className="flex items-center justify-center gap-4">
-        <Button variant="outline" size="sm" onClick={prevMonth}><ChevronLeft className="h-4 w-4" /></Button>
+        <Button variant="outline" size="sm" onClick={prevMonth}>
+          {isArabic ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+        </Button>
         <h2 className="text-lg font-semibold min-w-[180px] text-center">
           {monthName} {currentYear}
         </h2>
-        <Button variant="outline" size="sm" onClick={nextMonth}><ChevronRight className="h-4 w-4" /></Button>
+        <Button variant="outline" size="sm" onClick={nextMonth}>
+          {isArabic ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+        </Button>
       </div>
 
       {/* Stats */}

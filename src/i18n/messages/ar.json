@@ -21,7 +21,8 @@
     "confirmDeleteLecture": "هل تريد حذف هذه المحاضرة؟",
     "notAssigned": "غير مُعيّن",
     "notAvailable": "غير متوفر",
-    "more": "+{count} أخرى"
+    "more": "+{count} أخرى",
+    "createdAt": "تاريخ الإنشاء"
   },
   "auth": {
     "login": "تسجيل الدخول",
