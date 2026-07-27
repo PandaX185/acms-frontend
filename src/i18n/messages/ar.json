@@ -31,7 +31,8 @@
     "reschedule": "طلبات إعادة الجدولة",
     "users": "المستخدمين",
     "availability": "التوفر",
-    "lectures": "المحاضرات"
+    "lectures": "المحاضرات",
+    "scheduling": "الجدولة"
   },
   "roles": {
     "admin": "مدير",

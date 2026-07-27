@@ -31,7 +31,8 @@
     "reschedule": "Reschedule Requests",
     "users": "Users",
     "availability": "Availability",
-    "lectures": "Lectures"
+    "lectures": "Lectures",
+    "scheduling": "Scheduling"
   },
   "roles": {
     "admin": "Admin",
