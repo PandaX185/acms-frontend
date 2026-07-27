@@ -6,24 +6,23 @@ import { useTranslations } from 'next-intl';
 import { useAuthStore } from '@/stores/auth.store';
 
 const adminLinks = [
-  'dashboard',
-  'users',
-  'subjects',
-  'courseOfferings',
-  'instructors',
-  'schedule',
-  'reschedule',
-  'notifications',
-  'settings',
+  { key: 'dashboard', path: 'dashboard' },
+  { key: 'users', path: 'users' },
+  { key: 'subjects', path: 'subjects' },
+  { key: 'courseOfferings', path: 'course-offerings' },
+  { key: 'availability', path: 'availability' },
+  { key: 'schedule', path: 'scheduling' },
+  { key: 'lectures', path: 'lectures' },
+  { key: 'reschedule', path: 'reschedule' },
+  { key: 'notifications', path: 'notifications' },
 ] as const;
 
 const instructorLinks = [
-  'dashboard',
-  'myCourses',
-  'mySchedule',
-  'availability',
-  'notifications',
-  'settings',
+  { key: 'dashboard', path: 'dashboard' },
+  { key: 'myCourses', path: 'dashboard' },
+  { key: 'mySchedule', path: 'dashboard' },
+  { key: 'availability', path: 'dashboard' },
+  { key: 'notifications', path: 'dashboard' },
 ] as const;
 
 export function Sidebar() {
@@ -42,13 +41,13 @@ export function Sidebar() {
         <p className="text-sm text-muted-foreground">{user?.role === 'admin' ? 'Admin' : 'Instructor'}</p>
       </div>
       <nav className="flex-1 space-y-1 p-4">
-        {links.map((key) => {
-          const path = `/${locale}/${prefix}/${key === 'dashboard' ? 'dashboard' : key}`;
-          const isActive = pathname === path;
+        {links.map(({ key, path }) => {
+          const href = `/${locale}/${prefix}/${path}`;
+          const isActive = pathname === href;
           return (
             <Link
               key={key}
-              href={path}
+              href={href}
               className={`block rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                 isActive
                   ? 'bg-primary text-primary-foreground'
