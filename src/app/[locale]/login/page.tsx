@@ -65,6 +65,9 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
+          <div className="flex justify-center mb-4">
+            <img src="/logo.svg" alt="" className="h-12 w-12" />
+          </div>
           <CardTitle className="text-2xl">{t('loginTitle')}</CardTitle>
           <CardDescription>{t('loginSubtitle')}</CardDescription>
         </CardHeader>
