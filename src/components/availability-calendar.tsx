@@ -183,6 +183,27 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
     },
   });
 
+  // Complete lecture mutation
+  const completeMutation = useMutation({
+    mutationFn: ({ id: lecId }: { id: string }) =>
+      api.patch(`/lectures/${lecId}`, { status: 'completed' }),
+    onSuccess: (res, vars) => {
+      // Update cache directly
+      const queryKey = ['lectures', 'calendar', monthStr, targetUserId];
+      const cached = queryClient.getQueryData<any>(queryKey);
+      if (cached) {
+        const items = (cached as any)?.data?.data ?? (cached as any)?.data ?? [];
+        if (Array.isArray(items)) {
+          const updated = items.map((l: any) =>
+            l.id === vars.id ? { ...l, status: 'completed' } : l,
+          );
+          queryClient.setQueryData(queryKey, { data: { data: updated } });
+        }
+      }
+      setDetailLecture(null);
+    },
+  });
+
   // Instructor: submit a reschedule request
   const instructorRescheduleMutation = useMutation({
     mutationFn: ({ lectureId, date, start, end, reason }: { lectureId: string; date: string; start: string; end: string; reason: string }) =>
@@ -363,9 +384,16 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
           )}
           <DialogFooter className="gap-2">
             {(detailLecture?.status === 'scheduled' || detailLecture?.status === 'rescheduled') && (
-              <Button variant="outline" onClick={() => openReschedule(detailLecture)}>
-                {isAdmin ? t('calendar.reschedule') : t('calendar.requestReschedule')}
-              </Button>
+              <>
+                {detailLecture?.instructorId === currentUser?.id && (
+                  <Button variant="default" onClick={() => completeMutation.mutate({ id: detailLecture!.id })} disabled={completeMutation.isPending}>
+                    {t('lectures.complete')}
+                  </Button>
+                )}
+                <Button variant="outline" onClick={() => openReschedule(detailLecture)}>
+                  {isAdmin ? t('calendar.reschedule') : t('calendar.requestReschedule')}
+                </Button>
+              </>
             )}
             <Button variant="outline" onClick={() => setDetailLecture(null)}>{t('common.close')}</Button>
           </DialogFooter>

@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { ArrowLeft, Trash2, Check, X } from 'lucide-react';
+import { ArrowLeft, Trash2, X } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -197,14 +197,9 @@ export default function CourseDetailPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     {lec.status === 'scheduled' && (
-                      <>
-                        <Button variant="outline" size="sm" onClick={() => updateStatusMutation.mutate({ id: lec.id, status: 'completed' })}>
-                          <Check className="h-4 w-4" /> {t('lectures.complete')}
-                        </Button>
-                        <Button variant="outline" size="sm" onClick={() => updateStatusMutation.mutate({ id: lec.id, status: 'cancelled' })}>
-                          <X className="h-4 w-4" /> {t('lectures.cancel')}
-                        </Button>
-                      </>
+                      <Button variant="outline" size="sm" onClick={() => updateStatusMutation.mutate({ id: lec.id, status: 'cancelled' })}>
+                        <X className="h-4 w-4" /> {t('lectures.cancel')}
+                      </Button>
                     )}
                     <Button variant="destructive" size="sm" onClick={() => { if (confirm(t('common.confirmDeleteLecture'))) deleteMutation.mutate(lec.id); }}>
                       <Trash2 className="h-4 w-4" />

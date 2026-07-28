@@ -1,34 +1,30 @@
 {
   "common": {
-    "appName": "نظام إدارة الدورات",
     "loading": "جاري التحميل...",
     "save": "حفظ",
     "cancel": "إلغاء",
     "delete": "حذف",
     "edit": "تعديل",
-    "create": "إنشاء",
+    "create": "إضافة",
     "search": "بحث...",
+    "confirmDelete": "هل أنت متأكد؟",
     "noData": "لا توجد بيانات",
-    "confirm": "تأكيد",
     "back": "رجوع",
     "next": "التالي",
-    "submit": "إرسال",
     "close": "إغلاق",
-    "yes": "نعم",
-    "no": "لا",
     "pageXofY": "صفحة {current} من {total}",
     "confirmDeleteCourse": "هل تريد حذف هذه الدورة؟",
     "confirmDeleteLecture": "هل تريد حذف هذه المحاضرة؟",
     "notAssigned": "غير مُعيّن",
     "notAvailable": "غير متوفر",
     "more": "+{count} أخرى",
-    "createdAt": "تاريخ الإنشاء"
+    "createdAt": "تاريخ الإضافة"
   },
   "auth": {
-    "login": "تسجيل الدخول",
-    "logout": "تسجيل الخروج",
     "email": "البريد الإلكتروني",
     "password": "كلمة المرور",
+    "logout": "تسجيل الخروج",
+    "login": "تسجيل الدخول",
     "loginTitle": "تسجيل الدخول إلى نظام إدارة الدورات",
     "loginSubtitle": "نظام إدارة الدورات الأكاديمية",
     "loginFailed": "فشل تسجيل الدخول",
@@ -37,41 +33,24 @@
   "nav": {
     "subjects": "المواد",
     "courses": "الدورات",
-    "reschedule": "طلبات إعادة الجدولة",
+    "reschedule": "طلبات تغيير المواعيد",
     "users": "المستخدمين",
-    "availability": "التوفر"
+    "availability": "التقويم"
   },
   "roles": {
-    "admin": "مدير",
+    "admin": "مشرف",
     "instructor": "محاضر"
   },
   "subjects": {
     "title": "المواد",
     "name": "اسم المادة",
-    "namePlaceholder": "مثال: الإدارة الاستراتيجية",
-    "createSubject": "إنشاء مادة",
-    "editSubject": "تعديل المادة",
-    "subjectName": "اسم المادة",
-    "archived": "مؤرشفة",
-    "active": "نشطة",
-    "includeArchived": "تضمين المؤرشفة"
+    "namePlaceholder": "مثال: الإدارة الاستراتيجية"
   },
   "courseOfferings": {
-    "title": "الدورات",
-    "createOffering": "إنشاء دورة",
-    "editOffering": "تعديل الدورة",
-    "subject": "المادة",
-    "programType": "نوع البرنامج",
-    "language": "اللغة",
-    "groupNumber": "رقم المجموعة",
-    "deliveryType": "نوع التسليم",
-    "semester": "الفصل الدراسي",
-    "instructor": "المحاضر",
-    "displayName": "الاسم المعروض",
-    "internal": "داخلي",
-    "external": "خارجي",
     "arabic": "عربي",
-    "english": "إنجليزي"
+    "english": "إنجليزي",
+    "internal": "داخلي",
+    "external": "خارجي"
   },
   "courses": {
     "title": "الدورات",
@@ -88,8 +67,9 @@
     "language": "اللغة",
     "groupNumber": "رقم المجموعة",
     "group": "المجموعة",
-    "delivery": "نوع التسليم",
+    "delivery": "نوع المجموعة",
     "semester": "الفصل الدراسي",
+    "instructor": "المحاضر",
     "totalLectures": "إجمالي المحاضرات",
     "noCourseOfferings": "لا توجد دورات مسجلة",
     "searchCourses": "بحث في الدورات...",
@@ -101,8 +81,8 @@
     "titleCount": "المحاضرات ({count})",
     "addLecture": "+ إضافة محاضرة",
     "addLectureTitle": "إضافة محاضرة",
-    "bulkGenerate": "إنشاء مجمع",
-    "bulkGenerateTitle": "إنشاء محاضرات مجمعة",
+    "bulkGenerate": "إضافة مجمعة",
+    "bulkGenerateTitle": "إضافة محاضرات مجمعة",
     "lectureNumber": "محاضرة رقم",
     "date": "التاريخ",
     "startDate": "تاريخ البدء",
@@ -112,8 +92,8 @@
     "intervalDays": "الفاصل (أيام)",
     "complete": "إكمال",
     "cancel": "إلغاء",
-    "noLecturesScheduled": "لا توجد محاضرات مجدولة بعد",
-    "generatedAlert": "تم إنشاء {generated} محاضرة، تم تخطي {skipped} بسبب تعارضات",
+    "noLecturesScheduled": "لا توجد محاضرات محددة بعد",
+    "generatedAlert": "تم إضافة {generated} محاضرة، تم تخطي {skipped} بسبب تعارضات",
     "monthCount": "{count, plural, one {محاضرة واحدة} two {محاضرتان} few {# محاضرات} many {# محاضرة} other {# محاضرة}} هذا الشهر",
     "loading": "جاري تحميل المحاضرات...",
     "lecturesOn": "محاضرات يوم {date} ({count})",
@@ -126,48 +106,35 @@
     "arabic": "العربية",
     "english": "الإنجليزية",
     "status": {
-      "scheduled": "مجدولة",
+      "scheduled": "محددة",
       "completed": "مكتملة",
       "cancelled": "ملغاة",
-      "rescheduled": "معادة الجدولة"
+      "rescheduled": "تم تغيير موعدها"
     }
   },
   "calendar": {
-    "reschedule": "إعادة جدولة",
-    "rescheduleLecture": "إعادة جدولة المحاضرة",
-    "requestReschedule": "طلب إعادة جدولة",
+    "reschedule": "تغيير الموعد",
+    "rescheduleLecture": "تغيير موعد المحاضرة",
+    "requestReschedule": "طلب تغيير الموعد",
     "submitRequest": "إرسال الطلب",
     "newDate": "التاريخ الجديد",
     "newStartTime": "وقت البدء الجديد",
     "newEndTime": "وقت الانتهاء الجديد",
     "reason": "السبب",
-    "reasonPlaceholder": "لماذا تحتاج إلى إعادة الجدولة؟",
-    "rescheduleSubmitted": "تم إرسال طلب إعادة الجدولة",
+    "reasonPlaceholder": "لماذا تحتاج إلى تغيير الموعد؟",
+    "rescheduleSubmitted": "تم إرسال طلب تغيير الموعد بنجاح",
     "date": "التاريخ",
-    "time": "الوقت",
-    "status": "الحالة"
-  },
-  "schedule": {
-    "title": "الجدول",
-    "month": "شهر",
-    "week": "أسبوع",
-    "lectureNumber": "محاضرة رقم",
-    "completed": "مكتملة",
-    "cancelled": "ملغاة",
-    "scheduled": "مجدولة"
+    "time": "الوقت"
   },
   "reschedule": {
-    "title": "طلبات إعادة الجدولة",
-    "requestReschedule": "طلب إعادة جدولة",
+    "title": "طلبات تغيير المواعيد",
     "approve": "موافقة",
     "reject": "رفض",
     "pending": "قيد الانتظار",
     "approved": "موافق عليه",
     "rejected": "مرفوض",
-    "reason": "السبب",
-    "proposedDate": "التاريخ المقترح",
-    "adminNotes": "ملاحظات المدير",
-    "resolve": "معالجة",
+    "adminNotes": "ملاحظات المشرف",
+    "resolve": "قرار",
     "allStatuses": "جميع الحالات",
     "all": "الكل",
     "decision": "القرار",
@@ -184,24 +151,13 @@
   },
   "users": {
     "title": "المستخدمين",
-    "showAvailability": "عرض التوفر",
+    "showAvailability": "عرض التقويم",
     "userCount": "{count} مستخدمين",
-    "allRoles": "جميع الأدوار",
+    "allRoles": "جميع المستخدمين",
     "firstName": "الاسم الأول",
     "lastName": "اسم العائلة",
     "role": "الدور",
     "leaveBlankToKeep": "(اتركه فارغاً للاحتفاظ)",
     "userSuffix": "مستخدم"
-  },
-  "notifications": {
-    "title": "الإشعارات",
-    "markAllRead": "تحديد الكل كمقروء",
-    "noNotifications": "لا توجد إشعارات"
-  },
-  "settings": {
-    "title": "الإعدادات",
-    "profile": "الملف الشخصي",
-    "changePassword": "تغيير كلمة المرور",
-    "language": "اللغة"
   }
 }

@@ -1,6 +1,5 @@
 {
   "common": {
-    "appName": "ACMS",
     "loading": "Loading...",
     "save": "Save",
     "cancel": "Cancel",
@@ -8,14 +7,11 @@
     "edit": "Edit",
     "create": "Create",
     "search": "Search...",
+    "confirmDelete": "Are you sure?",
     "noData": "No data found",
-    "confirm": "Confirm",
     "back": "Back",
     "next": "Next",
-    "submit": "Submit",
     "close": "Close",
-    "yes": "Yes",
-    "no": "No",
     "pageXofY": "Page {current} of {total}",
     "confirmDeleteCourse": "Delete this course?",
     "confirmDeleteLecture": "Delete this lecture?",
@@ -25,10 +21,10 @@
     "createdAt": "Created at"
   },
   "auth": {
-    "login": "Login",
-    "logout": "Logout",
     "email": "Email",
     "password": "Password",
+    "logout": "Logout",
+    "login": "Login",
     "loginTitle": "Sign in to ACMS",
     "loginSubtitle": "Academy Course Management System",
     "loginFailed": "Login failed",
@@ -48,30 +44,13 @@
   "subjects": {
     "title": "Subjects",
     "name": "Subject Name",
-    "namePlaceholder": "e.g., Strategic Management",
-    "createSubject": "Create Subject",
-    "editSubject": "Edit Subject",
-    "subjectName": "Subject Name",
-    "archived": "Archived",
-    "active": "Active",
-    "includeArchived": "Include Archived"
+    "namePlaceholder": "e.g., Strategic Management"
   },
   "courseOfferings": {
-    "title": "Course Offerings",
-    "createOffering": "Create Course Offering",
-    "editOffering": "Edit Course Offering",
-    "subject": "Subject",
-    "programType": "Program Type",
-    "language": "Language",
-    "groupNumber": "Group Number",
-    "deliveryType": "Delivery Type",
-    "semester": "Semester",
-    "instructor": "Instructor",
-    "displayName": "Display Name",
-    "internal": "Internal",
-    "external": "External",
     "arabic": "Arabic",
-    "english": "English"
+    "english": "English",
+    "internal": "Internal",
+    "external": "External"
   },
   "courses": {
     "title": "Course Offerings",
@@ -90,6 +69,7 @@
     "group": "Group",
     "delivery": "Delivery",
     "semester": "Semester",
+    "instructor": "Instructor",
     "totalLectures": "Total Lectures",
     "noCourseOfferings": "No course offerings found",
     "searchCourses": "Search courses...",
@@ -144,28 +124,15 @@
     "reasonPlaceholder": "Why do you need to reschedule?",
     "rescheduleSubmitted": "Reschedule request submitted",
     "date": "Date",
-    "time": "Time",
-    "status": "Status"
-  },
-  "schedule": {
-    "title": "Schedule",
-    "month": "Month",
-    "week": "Week",
-    "lectureNumber": "Lecture #",
-    "completed": "Completed",
-    "cancelled": "Cancelled",
-    "scheduled": "Scheduled"
+    "time": "Time"
   },
   "reschedule": {
     "title": "Reschedule Requests",
-    "requestReschedule": "Request Reschedule",
     "approve": "Approve",
     "reject": "Reject",
     "pending": "Pending",
     "approved": "Approved",
     "rejected": "Rejected",
-    "reason": "Reason",
-    "proposedDate": "Proposed Date",
     "adminNotes": "Admin Notes",
     "resolve": "Resolve",
     "allStatuses": "All Statuses",
@@ -192,16 +159,5 @@
     "role": "Role",
     "leaveBlankToKeep": "(leave blank to keep)",
     "userSuffix": "User"
-  },
-  "notifications": {
-    "title": "Notifications",
-    "markAllRead": "Mark All Read",
-    "noNotifications": "No notifications"
-  },
-  "settings": {
-    "title": "Settings",
-    "profile": "Profile",
-    "changePassword": "Change Password",
-    "language": "Language"
   }
 }
