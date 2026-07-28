@@ -39,7 +39,10 @@ export function Sidebar() {
   return (
     <aside className="flex h-screen w-64 flex-col border-e bg-card">
       <div className="border-b p-6">
-        <h1 className="text-lg font-bold">ACMS</h1>
+        <div className="flex items-center gap-3">
+          <img src="/logo.svg" alt="" className="h-8 w-8" />
+          <h1 className="text-lg font-bold">ACMS</h1>
+        </div>
         <p className="text-sm text-muted-foreground capitalize">{user?.role}</p>
       </div>
       <nav className="flex-1 space-y-1 p-4">
