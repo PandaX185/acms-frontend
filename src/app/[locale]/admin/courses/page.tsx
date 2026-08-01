@@ -184,8 +184,8 @@ export default function AdminCoursesPage() {
             </div>
             {form.deliveryType === 'internal' && (
               <div className="space-y-2">
-                <Label>{t('courses.semester')}</Label>
-                <Input value={form.semester} onChange={(e) => setForm({ ...form, semester: e.target.value })} placeholder={t('courses.semesterPlaceholder')} />
+                <Label>{t('courses.semester')} <span className="text-destructive">*</span></Label>
+                <Input value={form.semester} onChange={(e) => setForm({ ...form, semester: e.target.value })} placeholder={t('courses.semesterPlaceholder')} required />
               </div>
             )}
             <DialogFooter>
