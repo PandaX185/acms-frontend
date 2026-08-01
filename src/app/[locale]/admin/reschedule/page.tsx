@@ -34,6 +34,17 @@ const STATUS_COLORS: Record<string, string> = {
   rejected: 'destructive',
 };
 
+// Parse UTC timestamp to local date string (YYYY-MM-DD)
+// PostgreSQL DATE columns serialize as midnight UTC, but the actual date
+// is in the server's timezone (UTC+3). We need to parse in local timezone.
+const toLocalDate = (utcStr: string) => {
+  const d = new Date(utcStr);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+// PostgreSQL TIME columns come back as HH:MM:SS — strip the seconds for inputs
+const toLocalTime = (v: string | null) => (v ? v.slice(0, 5) : '');
+
 export default function ReschedulePage() {
   const t = useTranslations();
   const queryClient = useQueryClient();
@@ -122,9 +133,9 @@ export default function ReschedulePage() {
                       setResolveForm({
                         decision: 'approved',
                         adminNotes: '',
-                        newDate: r.proposedDate || '',
-                        newStart: r.proposedStart || '',
-                        newEnd: r.proposedEnd || '',
+                        newDate: r.proposedDate ? toLocalDate(r.proposedDate) : '',
+                        newStart: toLocalTime(r.proposedStart),
+                        newEnd: toLocalTime(r.proposedEnd),
                       });
                       setResolveDialog(r);
                     }}>
