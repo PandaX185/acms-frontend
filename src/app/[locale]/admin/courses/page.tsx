@@ -185,7 +185,14 @@ export default function AdminCoursesPage() {
             {form.deliveryType === 'internal' && (
               <div className="space-y-2">
                 <Label>{t('courses.semester')} <span className="text-destructive">*</span></Label>
-                <Input value={form.semester} onChange={(e) => setForm({ ...form, semester: e.target.value })} placeholder={t('courses.semesterPlaceholder')} required />
+                <Select value={form.semester} onValueChange={(v) => { if (v) setForm({ ...form, semester: v }); }}>
+                  <SelectTrigger><SelectValue placeholder={t('courses.selectSemester')} /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="FALL">{t('courses.semesterFall')}</SelectItem>
+                    <SelectItem value="SPRING">{t('courses.semesterSpring')}</SelectItem>
+                    <SelectItem value="SUMMER">{t('courses.semesterSummer')}</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             )}
             <DialogFooter>
