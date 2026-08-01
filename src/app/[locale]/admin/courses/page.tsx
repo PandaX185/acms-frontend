@@ -172,7 +172,7 @@ export default function AdminCoursesPage() {
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>{t('courses.groupNumber')}</Label>
-                <Input type="number" min={1} max={9} value={form.groupNumber} onChange={(e) => setForm({ ...form, groupNumber: Number(e.target.value) })} />
+                <Input type="number" min={1} value={form.groupNumber} onChange={(e) => setForm({ ...form, groupNumber: Number(e.target.value) })} />
               </div>
               <div className="space-y-2">
                 <Label>{t('courses.delivery')}</Label>
