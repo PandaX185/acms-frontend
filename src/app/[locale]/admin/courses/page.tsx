@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -44,6 +44,7 @@ interface User { id: string; firstName: string; lastName: string; role: string; 
 
 export default function AdminCoursesPage() {
   const t = useTranslations();
+  const locale = useLocale();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
@@ -99,12 +100,12 @@ export default function AdminCoursesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{t('courses.title')}</h1>
         <Button onClick={() => { resetForm(); setDialogOpen(true); }}>{t('courses.addCourse')}</Button>
       </div>
 
-      <Input placeholder={t('courses.searchCourses')} value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-sm" />
+      <Input placeholder={t('courses.searchCourses')} value={search} onChange={(e) => setSearch(e.target.value)} className="w-full max-w-sm" />
 
       {isLoading ? (
         <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
@@ -116,10 +117,10 @@ export default function AdminCoursesPage() {
             <Card
               key={offering.id}
               className="cursor-pointer hover:bg-muted/50 transition-colors"
-              onClick={() => router.push(`/en/admin/courses/${offering.id}`)}
+              onClick={() => router.push(`/${locale}/admin/courses/${offering.id}`)}
             >
-              <CardContent className="flex items-center justify-between p-4">
-                <div className="flex items-center gap-4">
+              <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
                   <div>
                     <p className="font-medium">{offering.subjectName}</p>
                     <p className="text-sm text-muted-foreground">
@@ -129,7 +130,7 @@ export default function AdminCoursesPage() {
                   </div>
                   {offering.instructorName && <Badge variant="secondary">{offering.instructorName}</Badge>}
                 </div>
-                <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
+                <div className="flex flex-wrap gap-2 sm:shrink-0" onClick={(e) => e.stopPropagation()}>
                   <Button variant="outline" size="sm" onClick={() => setAssignDialog(offering)}>
                     {offering.assignedInstructorId ? t('courses.changeInstructor') : t('courses.assignInstructor')}
                   </Button>

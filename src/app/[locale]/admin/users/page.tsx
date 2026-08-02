@@ -104,20 +104,20 @@ export default function UsersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{t('users.title')}</h1>
         <Button onClick={openCreate}>{t('common.create')}</Button>
       </div>
 
-      <div className="flex gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <Input
           placeholder={t('common.search')}
           value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-          className="max-w-sm"
+          className="w-full sm:max-w-sm"
         />
         <Select value={roleFilter} onValueChange={(v) => { if (v) setRoleFilter(v); setPage(1); }}>
-          <SelectTrigger className="w-40"><SelectValue placeholder={t('users.allRoles')} /></SelectTrigger>
+          <SelectTrigger className="w-full sm:w-40"><SelectValue placeholder={t('users.allRoles')} /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{t('users.allRoles')}</SelectItem>
             <SelectItem value="admin">{t('roles.admin')}</SelectItem>
@@ -138,19 +138,19 @@ export default function UsersPage() {
           ) : (
             <div className="space-y-2">
               {users.map((user) => (
-                <div key={user.id} className="flex items-center justify-between rounded-lg border p-4">
-                  <div>
+                <div key={user.id} className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
                     <p className="font-medium">{user.firstName} {user.lastName}</p>
-                    <p className="text-sm text-muted-foreground">{user.email}</p>
+                    <p className="text-sm text-muted-foreground break-all">{user.email}</p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
                       {user.role === 'admin' ? t('roles.admin') : t('roles.instructor')}
                     </Badge>
                     <Badge variant={user.status === 'active' ? 'default' : 'destructive'}>
                       {user.status}
                     </Badge>
-                    <Button variant="outline" size="sm" onClick={() => router.push(`/en/admin/availability?userId=${user.id}&userName=${encodeURIComponent(`${user.firstName} ${user.lastName}`)}`)}>
+                    <Button variant="outline" size="sm" onClick={() => router.push(`/${locale}/admin/availability?userId=${user.id}&userName=${encodeURIComponent(`${user.firstName} ${user.lastName}`)}`)}>
                       {t('users.showAvailability')}
                     </Button>
                     <Button variant="outline" size="sm" onClick={() => openEdit(user)}>
