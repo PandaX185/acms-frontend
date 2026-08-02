@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations, useLocale } from 'next-intl';
 import { api } from '@/lib/api';
@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ArrowRight, CalendarDays } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -48,6 +48,13 @@ const STATUS_COLORS: Record<string, string> = {
   completed: 'bg-green-100 text-green-800 border-green-200',
   cancelled: 'bg-red-100 text-red-800 border-red-200',
   rescheduled: 'bg-yellow-100 text-yellow-800 border-yellow-200',
+};
+
+const DOT_COLORS: Record<string, string> = {
+  scheduled: 'bg-blue-500',
+  completed: 'bg-green-500',
+  cancelled: 'bg-red-500',
+  rescheduled: 'bg-yellow-500',
 };
 
 const MONTH_NAMES_EN = [
@@ -89,6 +96,15 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
     const d = new Date(utcStr);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   };
+
+  const todayStr = toLocalDate(today.toISOString());
+  const calendarRef = useRef<HTMLDivElement>(null);
+
+  // Auto-select today on mount so the day-detail panel shows immediately
+  useEffect(() => {
+    setSelectedDay(todayStr);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const monthStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
   const targetUserId = userId || currentUser?.id;
@@ -150,6 +166,18 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
     else { setCurrentMonth(currentMonth + 1); }
     setSelectedDay(null);
   };
+
+  const goToToday = () => {
+    setCurrentMonth(today.getMonth());
+    setCurrentYear(today.getFullYear());
+    setSelectedDay(todayStr);
+    calendarRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const isViewingToday =
+    currentMonth === today.getMonth() &&
+    currentYear === today.getFullYear() &&
+    selectedDay === todayStr;
 
   const monthName = isArabic ? MONTH_NAMES_AR[currentMonth] : MONTH_NAMES_EN[currentMonth];
   const dayNames = isArabic ? DAY_NAMES_AR : DAY_NAMES_EN;
@@ -257,7 +285,7 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
   const getLanguageLabel = (lang: string) => lang === 'ar' ? t('lectures.arabic') : t('lectures.english');
 
   return (
-    <div className="space-y-4">
+    <div ref={calendarRef} className="space-y-4">
       {/* Header: Month nav — icons swap in RTL */}
       <div className="flex items-center justify-center gap-4">
         <Button variant="outline" size="sm" onClick={prevMonth}>
@@ -279,7 +307,7 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
       {/* Calendar Grid */}
       <div className="grid grid-cols-7 border rounded-lg overflow-hidden">
         {dayNames.map((day) => (
-          <div key={day} className="border-b border-e bg-muted px-2 py-2 text-center text-xs font-medium last:border-e-0">
+          <div key={day} className="border-b border-e bg-muted px-1 py-2 text-center text-xs font-medium last:border-e-0 md:px-2">
             {day}
           </div>
         ))}
@@ -291,7 +319,7 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
           return (
             <div
               key={i}
-              className={`min-h-[100px] border-b border-e p-1.5 last:border-e-0 transition-colors ${
+              className={`min-h-[48px] border-b border-e p-1 transition-colors last:border-e-0 md:min-h-[100px] md:p-1.5 ${
                 !cell.date ? 'bg-gray-50' :
                 isSelected ? 'bg-primary/5 ring-2 ring-primary' :
                 cell.isToday ? 'bg-blue-50' :
@@ -301,14 +329,15 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
             >
               {cell.date && (
                 <>
-                  <div className={`text-xs font-medium mb-1 ${cell.isToday ? 'text-blue-600 font-bold' : 'text-muted-foreground'}`}>
+                  <div className={`mb-1 text-xs font-medium ${cell.isToday ? 'text-blue-600 font-bold' : 'text-muted-foreground'}`}>
                     {cell.dayNum}
                   </div>
-                  <div className="space-y-0.5">
+                  {/* Desktop: lecture chips */}
+                  <div className="hidden space-y-0.5 md:block">
                     {dayLectures.slice(0, 3).map((lec) => (
                       <div
                         key={lec.id}
-                        className={`rounded px-1 py-0.5 text-[10px] border cursor-pointer truncate ${
+                        className={`rounded border px-1 py-0.5 text-[10px] cursor-pointer truncate ${
                           STATUS_COLORS[lec.status] || 'bg-gray-100 text-gray-800'
                         }`}
                         onClick={(e) => { e.stopPropagation(); setDetailLecture(lec); }}
@@ -321,6 +350,17 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
                       <div className="text-[9px] text-muted-foreground text-center">{t('common.more', { count: dayLectures.length - 3 })}</div>
                     )}
                   </div>
+                  {/* Mobile: dot indicators */}
+                  {dayLectures.length > 0 && (
+                    <div className="mt-1 flex flex-wrap gap-0.5 md:hidden">
+                      {dayLectures.slice(0, 6).map((lec) => (
+                        <span key={lec.id} className={`h-1.5 w-1.5 rounded-full ${DOT_COLORS[lec.status] || 'bg-gray-400'}`} />
+                      ))}
+                      {dayLectures.length > 6 && (
+                        <span className="text-[9px] leading-none text-muted-foreground">+{dayLectures.length - 6}</span>
+                      )}
+                    </div>
+                  )}
                 </>
               )}
             </div>
@@ -416,7 +456,7 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
               <Label>{t('calendar.newDate')}</Label>
               <Input type="date" value={rescheduleDate} onChange={(e) => setRescheduleDate(e.target.value)} required />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label>{t('calendar.newStartTime')}</Label>
                 <Input type="time" value={rescheduleStart} onChange={(e) => setRescheduleStart(e.target.value)} required />
@@ -443,6 +483,18 @@ export function AvailabilityCalendar({ userId, onLectureClick }: AvailabilityCal
       </Dialog>
 
       {isLoading && <p className="text-sm text-muted-foreground text-center">{t('lectures.loading')}</p>}
+
+      {/* Mobile FAB: go to today */}
+      {!isViewingToday && (
+        <Button
+          onClick={goToToday}
+          size="icon"
+          aria-label={t('calendar.goToToday')}
+          className="fixed bottom-4 end-4 z-40 h-12 w-12 rounded-full shadow-lg md:hidden"
+        >
+          <CalendarDays className="h-5 w-5" />
+        </Button>
+      )}
     </div>
   );
 }

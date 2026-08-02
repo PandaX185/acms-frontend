@@ -35,7 +35,8 @@
     "courses": "الدورات",
     "reschedule": "طلبات تغيير المواعيد",
     "users": "المستخدمين",
-    "availability": "التقويم"
+    "availability": "التقويم",
+    "menu": "القائمة"
   },
   "roles": {
     "admin": "مشرف",
@@ -126,6 +127,7 @@
     "reason": "السبب",
     "reasonPlaceholder": "لماذا تحتاج إلى تغيير الموعد؟",
     "rescheduleSubmitted": "تم إرسال طلب تغيير الموعد بنجاح",
+    "goToToday": "الانتقال إلى اليوم",
     "date": "التاريخ",
     "time": "الوقت"
   },

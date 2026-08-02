@@ -217,7 +217,7 @@ export default function CourseDetailPage() {
         <DialogContent>
           <DialogHeader><DialogTitle>{t('lectures.addLectureTitle')}</DialogTitle></DialogHeader>
           <form onSubmit={(e) => { e.preventDefault(); createMutation.mutate(createForm); }} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label>{t('lectures.lectureNumber')}</Label>
                 <Input type="number" min={1} value={createForm.lectureNumber}
@@ -229,7 +229,7 @@ export default function CourseDetailPage() {
                   onChange={(e) => setCreateForm({ ...createForm, scheduledDate: e.target.value })} required />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label>{t('lectures.startTime')}</Label>
                 <Input type="time" value={createForm.startTime}
@@ -254,7 +254,7 @@ export default function CourseDetailPage() {
         <DialogContent>
           <DialogHeader><DialogTitle>{t('lectures.bulkGenerateTitle')}</DialogTitle></DialogHeader>
           <form onSubmit={(e) => { e.preventDefault(); bulkMutation.mutate(bulkForm); }} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label>{t('lectures.startDate')}</Label>
                 <Input type="date" value={bulkForm.startDate}
@@ -266,7 +266,7 @@ export default function CourseDetailPage() {
                   onChange={(e) => setBulkForm({ ...bulkForm, lectureCount: parseInt(e.target.value) || 1 })} />
               </div>
             </div>
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="space-y-2">
                 <Label>{t('lectures.intervalDays')}</Label>
                 <Input type="number" min={1} max={30} value={bulkForm.intervalDays}

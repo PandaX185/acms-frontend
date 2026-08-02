@@ -35,7 +35,8 @@
     "courses": "Courses",
     "reschedule": "Reschedule Requests",
     "users": "Users",
-    "availability": "Availability"
+    "availability": "Availability",
+    "menu": "Menu"
   },
   "roles": {
     "admin": "Admin",
@@ -126,6 +127,7 @@
     "reason": "Reason",
     "reasonPlaceholder": "Why do you need to reschedule?",
     "rescheduleSubmitted": "Reschedule request submitted",
+    "goToToday": "Go to today",
     "date": "Date",
     "time": "Time"
   },

@@ -182,7 +182,7 @@ export default function UsersPage() {
             <DialogTitle>{editingUser ? t('common.edit') : t('common.create')} {t('users.userSuffix')}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label>{t('users.firstName')}</Label>
                 <Input value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} required />

@@ -153,7 +153,7 @@ export default function AdminCoursesPage() {
                 <SelectContent>{subjects.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label>{t('courses.program')}</Label>
                 <Select value={form.programType} onValueChange={(v) => { if (v) setForm({ ...form, programType: v }); }}>
@@ -169,7 +169,7 @@ export default function AdminCoursesPage() {
                 </Select>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label>{t('courses.groupNumber')}</Label>
                 <Input type="number" min={1} value={form.groupNumber} onChange={(e) => setForm({ ...form, groupNumber: Number(e.target.value) })} />

@@ -116,7 +116,7 @@ export default function ReschedulePage() {
                     </div>
                     <Badge variant={STATUS_COLORS[r.status] as any}>{t(`reschedule.${r.status}`)}</Badge>
                   </div>
-                  <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                     <div>
                       <p className="font-medium">{t('reschedule.original')}</p>
                       <p>{r.originalDate} | {r.originalStart?.slice(0, 5)}–{r.originalEnd?.slice(0, 5)}</p>
@@ -173,7 +173,7 @@ export default function ReschedulePage() {
                   <Input type="date" value={resolveForm.newDate}
                     onChange={(e) => setResolveForm({ ...resolveForm, newDate: e.target.value })} />
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
                     <Label>{t('reschedule.startTime')}</Label>
                     <Input type="time" value={resolveForm.newStart}
