@@ -1,248 +1,101 @@
-# ACMS Frontend
+# ACMS Frontend — Academy Management Portal
 
-**Academy Course Management System** — A bilingual (Arabic/English) web application for managing academic courses, lectures, instructor availability, and rescheduling workflows.
+Bilingual (Arabic/English) web portal for **ACMS**. Admins manage the academy's subjects, course offerings, lecture schedule, and reschedule inbox; instructors work from a personal calendar, complete their lectures, and request reschedules.
 
-Built with [Next.js 16](https://nextjs.org/), [Tailwind CSS 4](https://tailwindcss.com/), [shadcn/ui](https://ui.shadcn.com/), and [TanStack Query](https://tanstack.com/query).
+**Live:** [acms-frontend-two.vercel.app](https://acms-frontend-two.vercel.app)
 
----
+## At a glance
 
-## Table of Contents
+| | |
+|---|---|
+| **Pages** | 11 routes — login, 6 admin screens, 2 instructor screens, redirects |
+| **Languages** | Arabic and English, 142 UI strings per locale, RTL-aware calendar and layout |
+| **Roles** | Admin and instructor layouts with separate navigation and permissions |
+| **Installable** | PWA with web app manifest and service worker (Serwist) |
+| **Offline reads** | GET responses from `/api/v1` cached network-first (up to 100 entries, 7 days); auth endpoints are never cached |
+| **Data layer** | TanStack Query with cache invalidation on mutations, typed fetch client with automatic JWT refresh |
 
-- [Tech Stack](#tech-stack)
-- [Architecture](#architecture)
-- [Getting Started](#getting-started)
-- [Pages & Routes](#pages--routes)
-- [Role System](#role-system)
-- [Internationalization](#internationalization)
-- [Component Library](#component-library)
-- [Makefile Commands](#makefile-commands)
-- [Project Structure](#project-structure)
-- [Environment Variables](#environment-variables)
+## Features
 
----
+- **Authentication** — bilingual login page, Zustand auth store persisted to local storage, route guard, and a fetch client that refreshes expired access tokens once and retries queued requests.
+- **Admin — subjects** — create, edit, archive/unarchive, and delete subjects.
+- **Admin — course offerings** — list and filter offerings, create and edit, assign or unassign an instructor, open a course to manage its lectures.
+- **Admin — lectures** — add individual lectures, bulk-generate a term from a schedule, reschedule or edit lecture date/time/status, and delete lectures.
+- **Admin — availability calendar** — monthly calendar for any instructor with lecture cards, a day detail panel, and a reschedule dialog.
+- **Admin — reschedule inbox** — review instructor requests and approve or reject them with notes; approving updates the schedule on the backend.
+- **Instructor — personal calendar** — monthly view of assigned lectures, submit reschedule requests, and mark lectures as completed.
+- **Instructor — courses** — read-only view of assigned course offerings.
+- **Admin — users** — create, edit, and remove admin and instructor accounts, with pagination.
+- **Bilingual RTL UI** — complete Arabic and English messages via `next-intl`; the calendar renders Arabic month and day names under `/ar`, and layout direction switches per locale.
+- **PWA** — installable standalone app with icons and theme color; service worker precaches the app shell and caches GET API data for offline viewing.
 
-## Tech Stack
+## Routes
+
+| Route | Access |
+|---|---|
+| `/{locale}/login` | Public |
+| `/{locale}/admin/courses`, `/{locale}/admin/courses/[id]` | Admin |
+| `/{locale}/admin/subjects` | Admin |
+| `/{locale}/admin/users` | Admin |
+| `/{locale}/admin/availability` | Admin |
+| `/{locale}/admin/reschedule` | Admin |
+| `/{locale}/instructor/courses` | Instructor |
+| `/{locale}/instructor/availability` | Instructor |
+
+## Stack
 
 | Layer | Technology |
-|-------|-----------|
-| Framework | Next.js 16 (App Router) |
-| Language | TypeScript 5 |
-| Styling | Tailwind CSS 4 + tw-animate-css |
-| UI Components | shadcn/ui (Base UI primitives) |
-| Icons | Lucide React |
-| State / Data | TanStack Query 5 + Zustand |
-| Internationalization | next-intl 4 (bilingual) |
-| API Client | Custom fetch-based client with JWT refresh |
-| Forms | Native HTML + shadcn components |
+|---|---|
+| Framework | Next.js 16 App Router, React 19, TypeScript 5 |
+| Data fetching | TanStack Query 5 + custom fetch client with JWT refresh |
+| State | Zustand (persisted auth) |
+| Styling | Tailwind CSS 4, shadcn/ui (Base UI primitives), Lucide icons |
+| Internationalization | next-intl 4 (Arabic/English, RTL) |
+| PWA | Serwist (`@serwist/turbopack`) |
+| Tooling | ESLint, Makefile, Vercel-ready build |
 
----
-
-## Architecture
-
-```
-Browser → Next.js (App Router) → API Proxy (/api/* → backend:8080)
-```
-
-- **App Router** with `[locale]` segment for i18n routing
-- **API Proxy** via Next.js rewrites — `/api/*` routes to the backend at `localhost:8080`
-- **Server-side rendering** with client-side hydration for interactive pages
-- **Role-based layouts** — separate admin and instructor layouts with distinct sidebars
-- **JWT auth** stored in Zustand (persisted to localStorage), auto-refresh on 401
-
-### Data Flow
-
-```
-Pages → TanStack Query → api.ts client → Next.js Rewrite → NestJS Backend → PostgreSQL
-```
-
-Mutations invalidate relevant query keys, keeping the UI in sync without manual refetching.
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js 22+
-- The ACMS backend running (see [acms-backend](../acms-backend))
-
-### Quick Setup
+## Quick start
 
 ```bash
-# Clone & enter
-cd acms-frontend
-
-# Install dependencies
 npm install
-
-# Start dev server
 npm run dev
 ```
 
-The app will be available at `http://localhost:3000`.
-
-> ⚠️ The backend must be running on port 8080 (or update `.env.local`). The frontend proxies `/api/*` requests to the backend.
-
-### Production Build
+The app runs on `http://localhost:3000`. Set `NEXT_PUBLIC_API_URL` to the ACMS backend's `/api/v1` base URL (defaults to `http://localhost:3000/api/v1`). Start the backend from [acms-backend](https://github.com/PandaX185/acms-backend).
 
 ```bash
-make build    # or: npm run build
-make start    # or: npm run start (runs on port 3000)
+npm run build && npm run start
+npm run lint
 ```
 
----
+Makefile shortcuts: `make setup`, `make dev`, `make build`, `make start`, `make typecheck`, `make lint`, `make clean`.
 
-## Pages & Routes
+## Environment variables
 
-### Public
+| Variable | Default | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | `http://localhost:3000/api/v1` | Backend API base URL |
 
-| Route | Description |
-|-------|-------------|
-| `/{locale}/login` | Login page |
-
-### Admin (`/{locale}/admin/*`)
-
-| Route | Description |
-|-------|-------------|
-| `/availability` | Calendar view of all lectures (instructor selector) |
-| `/courses` | Course offerings list — assign/unassign instructors |
-| `/courses/:id` | Course detail — add/bulk-generate/manage lectures |
-| `/subjects` | Subject CRUD |
-| `/users` | User CRUD (admin/instructor accounts) |
-| `/reschedule` | Reschedule request inbox — review + approve/reject |
-
-### Instructor (`/{locale}/instructor/*`)
-
-| Route | Description |
-|-------|-------------|
-| `/availability` | Personal calendar view — reschedule requests, complete lectures |
-| `/courses` | Read-only view of assigned courses |
-
----
-
-## Role System
-
-Two roles with distinct capabilities:
-
-**Admin**
-- Full CRUD on subjects, courses, lectures, users
-- Can view any instructor's availability calendar
-- Can directly reschedule lectures
-- Can assign/unassign instructors to courses
-- **Cannot** mark lectures as completed for other instructors
-
-**Instructor**
-- Read-only access to assigned courses
-- Personal calendar view
-- Can submit reschedule requests (pending admin approval)
-- Can mark own lectures as completed
-
----
-
-## Internationalization
-
-The app supports **Arabic** and **English** (RTL-aware).
-
-- Locale is determined by the URL path segment: `/en/*` or `/ar/*`
-- Translations live in `src/i18n/messages/{locale}.json`
-- Uses `next-intl` for message resolution, pluralization, and ICU syntax
-- The calendar component renders Arabic month/day names when `locale` is `ar`
-- Layout direction (LTR/RTL) is handled by Tailwind / CSS
-
----
-
-## Component Library
-
-### Custom Components
-
-| Component | Location | Description |
-|-----------|----------|-------------|
-| `Sidebar` | `components/layout/sidebar.tsx` | Role-based navigation sidebar |
-| `Header` | `components/layout/header.tsx` | Top bar with user info |
-| `AuthGuard` | `components/layout/auth-guard.tsx` | Route protection |
-| `AvailabilityCalendar` | `components/availability-calendar.tsx` | Monthly calendar grid with lecture cards, day detail panel, reschedule dialog |
-
-### shadcn/ui Components
-
-Buttons, inputs, dialogs, selects, badges, cards, labels, textareas, and more — all from `components/ui/*`.
-
----
-
-## Makefile Commands
-
-```bash
-make setup      # Install dependencies
-make dev        # Start dev server
-make build      # Production build
-make start      # Start production server
-make stop       # Kill dev/prod processes
-make lint       # Lint
-make test       # Run tests (placeholder)
-make clean      # Remove .next + node_modules, reinstall
-make typecheck  # Type-check without building (tsc --noEmit)
-```
-
----
-
-## Project Structure
+## Project layout
 
 ```
 src/
 ├── app/
-│   ├── [locale]/                     # Locale-routed pages
-│   │   ├── login/page.tsx            # Login page
-│   │   ├── admin/
-│   │   │   ├── layout.tsx            # Admin layout (sidebar + header)
-│   │   │   ├── availability/page.tsx # Calendar view
-│   │   │   ├── courses/
-│   │   │   │   ├── page.tsx          # Course listings
-│   │   │   │   └── [id]/page.tsx     # Course detail + lectures
-│   │   │   ├── subjects/page.tsx     # Subject CRUD
-│   │   │   ├── users/page.tsx        # User CRUD
-│   │   │   └── reschedule/page.tsx   # Reschedule request inbox
-│   │   ├── instructor/
-│   │   │   ├── layout.tsx            # Instructor layout
-│   │   │   ├── availability/page.tsx # Personal calendar
-│   │   │   └── courses/page.tsx      # Read-only courses
-│   │   └── page.tsx                  # Root redirect
-│   ├── layout.tsx                    # Root layout
-│   └── page.tsx                      # Entry (redirects to /en/login)
+│   ├── [locale]/              # Localized pages
+│   │   ├── login/
+│   │   ├── admin/             # layout, availability, courses, subjects, users, reschedule
+│   │   └── instructor/        # layout, availability, courses
+│   ├── manifest.ts            # PWA manifest
+│   └── sw.ts                  # Serwist service worker
 ├── components/
-│   ├── layout/
-│   │   ├── sidebar.tsx               # Navigation sidebar
-│   │   ├── header.tsx                # Top header bar
-│   │   └── auth-guard.tsx            # Auth route guard
-│   ├── ui/                           # shadcn/ui primitives
-│   └── availability-calendar.tsx     # Calendar widget
-├── i18n/
-│   ├── request.ts                    # next-intl request config
-│   └── messages/
-│       ├── en.json                   # English translations
-│       └── ar.json                   # Arabic translations
-├── lib/
-│   └── api.ts                        # HTTP client with JWT refresh
-└── stores/
-    └── auth.store.ts                 # Zustand auth store
+│   ├── availability-calendar.tsx
+│   ├── layout/                # Sidebar, header, auth guard, providers
+│   └── ui/                    # shadcn/ui primitives
+├── i18n/                      # Request config and messages/{en,ar}.json
+├── lib/api.ts                 # Typed API client with token refresh
+└── stores/auth.store.ts       # Persisted auth state
 ```
-
----
-
-## Environment Variables
-
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `NEXT_PUBLIC_API_URL` | `http://localhost:3000/api/v1` | Backend API URL (for client-side calls) |
-
-> The Next.js proxy (`next.config.ts`) rewrites `/api/*` to `http://localhost:8080/api/*` for server-side requests.
-
----
 
 ## Related
 
-- [acms-backend](../acms-backend) — the API server
-
----
-
-## License
-
-MIT
+- [acms-backend](https://github.com/PandaX185/acms-backend) — NestJS API with PostgreSQL and Drizzle ORM.
